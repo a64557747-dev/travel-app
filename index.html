@@ -1,0 +1,2926 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WanderWise — Your AI-Powered Travel Companion</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#14B8A6', // Teal
+              navy: '#1A1A2E',    // Dark Navy
+              navyLight: '#24243E', // Secondary Navy
+              coral: '#FF8E72',   // Coral Accent
+              light: '#F8F9FA'    // Light Grey
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              poppins: ['Poppins', 'sans-serif']
+            },
+            animation: {
+              'float': 'float 6s ease-in-out infinite',
+              'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+              'float-balloon': 'floatBalloon 16s linear infinite',
+              'wave-slow': 'wave 10s cubic-bezier(0.36, 0.45, 0.63, 0.53) infinite',
+            },
+            keyframes: {
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-10px)' },
+              },
+              pulseSoft: {
+                '0%, 100%': { opacity: 1, transform: 'scale(1)' },
+                '50%': { opacity: 0.85, transform: 'scale(1.03)' },
+              },
+              floatBalloon: {
+                '0%': { transform: 'translate(-10%, 15px) scale(0.8)', opacity: 0 },
+                '10%': { opacity: 0.9 },
+                '90%': { opacity: 0.9 },
+                '100%': { transform: 'translate(110%, -60px) scale(1.1)', opacity: 0 },
+              },
+              wave: {
+                '0%': { transform: 'translateX(0)' },
+                '100%': { transform: 'translateX(-50%)' }
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style type="text/css">
+      /* Custom Animations and Overrides */
+      .backdrop-blur-nav {
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+      /* Wave background clip-path */
+      .clip-wave {
+        clip-path: polygon(0 0, 100% 0, 100% 85%, 0% 100%);
+      }
+      @media (max-width: 768px) {
+        .clip-wave {
+          clip-path: polygon(0 0, 100% 0, 100% 92%, 0% 100%);
+        }
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased text-slate-800 bg-white">
+
+    <!-- VIEW 1: LANDING PAGE -->
+    <div id="view-landing" class="block">
+      <!-- Sticky Navigation Bar -->
+      <nav class="sticky top-0 z-50 w-full transition-all duration-300 backdrop-blur-nav bg-navy/90 border-b border-white/10" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-20">
+            <!-- Logo Section -->
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+              <div class="p-2.5 bg-gradient-to-br from-primary to-emerald-500 rounded-xl text-white shadow-lg shadow-teal-500/20">
+                <i data-lucide="compass" class="w-6 h-6 animate-[spin_12s_linear_infinite]"></i>
+              </div>
+              <span class="font-poppins font-bold text-2xl tracking-tight text-white flex items-center">
+                Wander<span class="text-primary">Wise</span>
+              </span>
+            </div>
+
+            <!-- Desktop Links -->
+            <div class="hidden md:flex items-center space-x-8">
+              <a href="#features" class="font-medium text-slate-300 hover:text-white transition-colors duration-200 text-sm">Features</a>
+              <a href="#how-it-works" class="font-medium text-slate-300 hover:text-white transition-colors duration-200 text-sm">How It Works</a>
+              <a href="#pricing" class="font-medium text-slate-300 hover:text-white transition-colors duration-200 text-sm">Pricing</a>
+              <a href="#testimonials" class="font-medium text-slate-300 hover:text-white transition-colors duration-200 text-sm">Reviews</a>
+            </div>
+
+            <!-- CTA Button -->
+            <div class="hidden md:flex items-center space-x-4">
+              <button onclick="handleGetStarted()" class="px-5 py-2.5 bg-gradient-to-r from-primary to-teal-500 hover:from-teal-500 hover:to-primary text-white font-medium text-sm rounded-xl transition-all duration-300 shadow-md shadow-teal-500/10 hover:shadow-lg hover:shadow-teal-500/20 active:scale-95 cursor-pointer flex items-center space-x-2">
+                <span>Get Started Now</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Hamburger Button -->
+            <div class="md:hidden flex items-center">
+              <button id="mobile-menu-btn" class="p-2 text-slate-300 hover:text-white rounded-lg focus:outline-none" aria-label="Toggle menu">
+                <i data-lucide="menu" class="w-6 h-6" id="menu-icon"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Menu Slider -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-navy px-4 py-6 space-y-4 shadow-xl">
+          <a href="#features" class="block font-medium text-slate-300 hover:text-white transition-colors text-base py-2">Features</a>
+          <a href="#how-it-works" class="block font-medium text-slate-300 hover:text-white transition-colors text-base py-2">How It Works</a>
+          <a href="#pricing" class="block font-medium text-slate-300 hover:text-white transition-colors text-base py-2">Pricing</a>
+          <a href="#testimonials" class="block font-medium text-slate-300 hover:text-white transition-colors text-base py-2">Reviews</a>
+          <div class="pt-4 border-t border-white/5">
+            <button onclick="handleGetStarted()" class="w-full text-center px-5 py-3 bg-gradient-to-r from-primary to-teal-500 text-white font-semibold rounded-xl block shadow-lg hover:brightness-110 active:scale-95 cursor-pointer">
+              Get Started Now
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Hero Section with CSS illustration background -->
+      <section class="relative bg-gradient-to-b from-navy via-navyLight to-slate-900 text-white pt-16 pb-24 md:pt-24 md:pb-36 overflow-hidden clip-wave">
+        <!-- Floating shapes background -->
+        <div class="absolute inset-0 opacity-20 pointer-events-none">
+          <div class="absolute top-[20%] left-[10%] w-72 h-72 rounded-full bg-primary filter blur-[100px] animate-pulse-soft"></div>
+          <div class="absolute bottom-[10%] right-[15%] w-96 h-96 rounded-full bg-coral filter blur-[120px] animate-pulse-soft"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <!-- Hero Content -->
+            <div class="lg:col-span-6 space-y-8 text-center lg:text-left">
+              <div class="inline-flex items-center space-x-2 px-3 py-1.5 bg-slate-800/80 border border-white/10 rounded-full text-xs font-semibold text-primary uppercase tracking-wider select-none animate-float">
+                <i data-lucide="sparkles" class="w-4 h-4 text-coral"></i>
+                <span>Next-Gen Generative AI Engine</span>
+              </div>
+              <h1 class="font-poppins font-black text-4xl sm:text-5xl md:text-6xl text-white leading-[1.1] tracking-tight">
+                Your AI-Powered <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-coral">Travel Companion</span>
+              </h1>
+              <p class="text-slate-300 text-lg sm:text-xl font-normal max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                WanderWise crafts tailored day-by-day itineraries, manages travel budgets intelligently, and checks in with your custom concierge Globi — dynamically personalized for your specific vibe.
+              </p>
+              <div class="flex flex-col sm:flex-row justify-center lg:justify-start items-center gap-4">
+                <button onclick="handleGetStarted()" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-primary to-teal-500 hover:from-teal-500 hover:to-primary text-white font-semibold rounded-2xl shadow-xl shadow-teal-500/20 active:scale-95 transition-all duration-300 text-base cursor-pointer flex items-center justify-center space-x-2">
+                  <span>Start Planning Free</span>
+                  <i data-lucide="compass" class="w-5 h-5"></i>
+                </button>
+                <a href="#how-it-works" class="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/15 border border-white/20 hover:border-white/30 text-white font-medium rounded-2xl active:scale-95 transition-all duration-300 text-base flex items-center justify-center space-x-2">
+                  <span>How It Works</span>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-coral"></i>
+                </a>
+              </div>
+              
+              <!-- Quick statistics indicators -->
+              <div class="grid grid-cols-3 gap-6 pt-6 border-t border-white/10">
+                <div>
+                  <div class="text-3xl font-extrabold font-poppins text-white">45K+</div>
+                  <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Trips Created</div>
+                </div>
+                <div>
+                  <div class="text-3xl font-extrabold font-poppins text-primary">140+</div>
+                  <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Countries Map</div>
+                </div>
+                <div>
+                  <div class="text-3xl font-extrabold font-poppins text-coral">4.9★</div>
+                  <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">User Score</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CSS Gradient Travel Illustration Hero graphic -->
+            <div class="lg:col-span-6 relative w-full flex justify-center items-center">
+              <div class="relative w-full max-w-lg aspect-square bg-slate-950/40 rounded-3xl p-4 border border-white/5 backdrop-blur-sm shadow-2xl overflow-hidden group">
+                
+                <!-- Inner illustration box: ocean, sun, mountains, skyline, hot-air balloon -->
+                <div class="relative w-full h-full rounded-2xl overflow-hidden bg-gradient-to-b from-navyLight via-[#1F1F35] to-[#25394B]">
+                  
+                  <!-- Stars in sky -->
+                  <div class="absolute inset-x-0 top-0 h-40 opacity-40">
+                    <div class="absolute top-[10%] left-[20%] w-1 h-1 bg-white rounded-full animate-pulse"></div>
+                    <div class="absolute top-[25%] left-[65%] w-1.5 h-1.5 bg-white rounded-full animate-ping duration-[3s]"></div>
+                    <div class="absolute top-[15%] left-[80%] w-0.5 h-0.5 bg-white rounded-full"></div>
+                    <div class="absolute top-[40%] left-[45%] w-1 h-1 bg-white rounded-full animate-pulse"></div>
+                    <div class="absolute top-[35%] left-[12%] w-1.5 h-1.5 bg-white rounded-full animate-pulse"></div>
+                  </div>
+
+                  <!-- Glowing Sun (CSS) -->
+                  <div class="absolute left-1/2 bottom-[30%] -translate-x-1/2 w-44 h-44 rounded-full bg-gradient-to-t from-coral to-amber-400 opacity-85 filter blur-sm animate-pulse-soft"></div>
+
+                  <!-- Skyline Silhouette (Layer 1) -->
+                  <div class="absolute inset-x-0 bottom-[35%] h-24 flex items-end justify-between px-6 pointer-events-none opacity-40">
+                    <!-- Famous Buildings silhouettes made using CSS absolute containers -->
+                    <!-- Eiffel inspired tower silhouette -->
+                    <div class="relative w-12 h-20 bg-slate-900 rounded-t-lg">
+                      <div class="absolute top-[-10px] left-1/2 -translate-x-1/2 w-4 h-10 bg-slate-900"></div>
+                      <div class="absolute top-[-18px] left-1/2 -translate-x-1/2 w-1.5 h-10 bg-slate-900"></div>
+                    </div>
+                    <!-- Skyscraper silhouette -->
+                    <div class="w-8 h-24 bg-slate-900 rounded-sm relative">
+                      <div class="absolute top-2 left-1.5 w-1 h-16 bg-white/20 flex flex-col justify-between p-0.5 gap-1">
+                        <span class="w-full h-1 bg-amber-200/50 block"></span>
+                        <span class="w-full h-1 bg-amber-200/50 block"></span>
+                        <span class="w-full h-1 bg-amber-200/50 block"></span>
+                      </div>
+                      <div class="absolute top-2 right-1.5 w-1 h-16 bg-white/20 flex flex-col justify-between p-0.5 gap-1">
+                        <span class="w-full h-1 bg-amber-200/50 block"></span>
+                        <span class="w-full h-1 bg-amber-200/50 block"></span>
+                        <span class="w-full h-1 bg-amber-200/50 block"></span>
+                      </div>
+                    </div>
+                    <!-- Dome inspired building -->
+                    <div class="w-14 h-16 bg-slate-900 rounded-t-full"></div>
+                    <!-- High rise -->
+                    <div class="w-10 h-28 bg-slate-900 rounded-t-md relative">
+                      <div class="absolute top-[-6px] left-1/2 -translate-x-1/2 w-1 h-8 bg-slate-900"></div>
+                    </div>
+                  </div>
+
+                  <!-- Mountain Triangles (Layer 2) -->
+                  <div class="absolute bottom-[24%] left-[-15%] w-[80%] aspect-square bg-gradient-to-br from-[#0F766E]/90 to-slate-950 opacity-90 transform rotate-45 rounded-[40px] shadow-lg"></div>
+                  <div class="absolute bottom-[20%] right-[-15%] w-[75%] aspect-square bg-gradient-to-bl from-teal-800 to-slate-950 opacity-95 transform rotate-45 rounded-[40px] shadow-lg"></div>
+
+                  <!-- Gentle rhythmic ocean waves (Layer 3 - CSS) -->
+                  <div class="absolute bottom-0 w-full h-[32%] overflow-hidden bg-gradient-to-b from-primary to-teal-900">
+                    <!-- Layered waves moving slightly via CSS -->
+                    <div class="absolute top-0 w-[200%] h-full opacity-30 bg-[linear-gradient(110deg,#14B8A6_35%,#FF8E72_50%,#14B8A6_65%)] animate-wave-slow"></div>
+                    <div class="absolute top-4 w-full h-full bg-[#FF8E72]/25 rounded-t-3xl"></div>
+                    <!-- Safe Coral Beach sand overlay -->
+                    <div class="absolute bottom-0 w-full h-[40%] bg-gradient-to-t from-orange-100 to-amber-100 opacity-90 transform skew-y-3"></div>
+                    <div class="absolute bottom-0 w-full h-[25%] bg-gradient-to-t from-[#FED7AA] to-[#FDBA74] opacity-100"></div>
+                  </div>
+
+                  <!-- Animated Flying Hot Air Balloon (Layer 4) -->
+                  <div class="absolute top-[12%] left-10 animate-float-balloon pointer-events-none z-20">
+                    <div class="flex flex-col items-center">
+                      <!-- Balloon -->
+                      <div class="w-12 h-16 bg-gradient-to-b from-coral via-red-400 to-amber-400 rounded-full shadow-lg relative flex justify-between px-2.5 overflow-hidden">
+                        <!-- Stripes -->
+                        <div class="w-1.5 h-full bg-white opacity-40"></div>
+                        <div class="w-1.5 h-full bg-white opacity-40"></div>
+                      </div>
+                      <!-- Connections -->
+                      <div class="w-2.5 h-1.5 border-x border-slate-300 opacity-80 my-0.5"></div>
+                      <!-- Basket -->
+                      <div class="w-4 h-3 bg-amber-800 rounded"></div>
+                    </div>
+                  </div>
+
+                  <!-- Dynamic Info Card Layer Overlay (UI component overlay) -->
+                  <div class="absolute bottom-4 left-4 right-4 bg-slate-900/95 border border-white/10 rounded-2xl p-4 shadow-xl flex items-center justify-between backdrop-blur-md animate-float z-30">
+                    <div class="flex items-center space-x-3">
+                      <div class="p-2.5 bg-primary/20 text-primary rounded-xl">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-primary"></i>
+                      </div>
+                      <div>
+                        <div class="text-xs text-slate-400 font-medium">Globi Active Concierge</div>
+                        <div class="text-sm font-semibold text-white">"Your custom route to Kyoto matches!"</div>
+                      </div>
+                    </div>
+                    <span class="text-xs px-2.5 py-1 bg-coral/20 text-coral font-bold rounded-lg uppercase tracking-wide">MATCH 98%</span>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 Feature Cards in Grid -->
+      <section id="features" class="py-24 bg-slate-50 border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-xs uppercase tracking-wider font-extrabold text-primary font-poppins">Core Modules</h2>
+            <p class="mt-3 font-poppins font-extrabold text-3xl sm:text-4xl text-navy">
+              Engineered for the Modern Traveler
+            </p>
+            <p class="mt-4 text-slate-600 text-lg">
+              Say goodbye to dozens of confusing bookmarks and tabs. WanderWise brings everything under one single AI system.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-slate-200 hover:-translate-y-1.5 transition-all duration-300 group">
+              <div class="w-12 h-12 rounded-xl bg-teal-50 text-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-200">
+                <i data-lucide="map" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-poppins font-bold text-xl text-navy mb-3">AI Trip Planner</h3>
+              <p class="text-slate-600 leading-relaxed text-sm">
+                Generates a fully custom-tailored checklist and daily calendar structure based on your unique style, weather projections, and pace.
+              </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-slate-200 hover:-translate-y-1.5 transition-all duration-300 group">
+              <div class="w-12 h-12 rounded-xl bg-orange-50 text-coral flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-200">
+                <i data-lucide="building-2" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-poppins font-bold text-xl text-navy mb-3">City Explorer</h3>
+              <p class="text-slate-600 leading-relaxed text-sm">
+                Reveals hidden local spots, culinary gems, and cultural hotspots that aren't on typical overcrowded tourism checklists.
+              </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-slate-200 hover:-translate-y-1.5 transition-all duration-300 group">
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-200">
+                <i data-lucide="wallet" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-poppins font-bold text-xl text-navy mb-3">Smart Budget Tracker</h3>
+              <p class="text-slate-600 leading-relaxed text-sm">
+                Keeps your parameters clean. Monitor active rings across dining, travel, and logistics automatically converting complex local currency.
+              </p>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-slate-200 hover:-translate-y-1.5 transition-all duration-300 group">
+              <div class="w-12 h-12 rounded-xl bg-pink-50 text-pink-500 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-200">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-poppins font-bold text-xl text-navy mb-3">AI Concierge Globi</h3>
+              <p class="text-slate-600 leading-relaxed text-sm">
+                Our active travel avatar Globi check-ins are live! Ask real questions, edit dates, and discover regional dining etiquette instantaneously.
+              </p>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-slate-200 hover:-translate-y-1.5 transition-all duration-300 group">
+              <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-200">
+                <i data-lucide="trending-up" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-poppins font-bold text-xl text-navy mb-3">Travel Insights</h3>
+              <p class="text-slate-600 leading-relaxed text-sm">
+                Calculates optimized schedules to beat crowds, dynamic price alerts, best travel seasons, and smart packing items custom to the climate.
+              </p>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-slate-200 hover:-translate-y-1.5 transition-all duration-300 group">
+              <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-200">
+                <i data-lucide="pointer" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-poppins font-bold text-xl text-navy mb-3">Email Itineraries</h3>
+              <p class="text-slate-600 leading-relaxed text-sm">
+                Exports clean, highly responsive templates to your email, allowing you to easily forward plans to hotels, friends, or travel agencies.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-Step How It Works Timeline -->
+      <section id="how-it-works" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-20">
+            <h2 class="text-xs uppercase tracking-wider font-extrabold text-coral font-poppins">Simple Steps</h2>
+            <p class="mt-3 font-poppins font-extrabold text-3xl sm:text-4xl text-navy">
+              How WanderWise Guides You
+            </p>
+            <p class="mt-4 text-slate-600 text-base">
+              Say hello to personalized adventure in less than one minute.
+            </p>
+          </div>
+
+          <!-- Timeline Grid (Responsive: horizontal on desktop, vertical on mobile) -->
+          <div class="relative">
+            <!-- Central connecting bar on desktop -->
+            <div class="absolute top-[45px] left-10 right-10 hidden lg:block h-1 bg-slate-100 z-0"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-12 relative z-10">
+              <!-- Step 1 -->
+              <div class="flex flex-col items-center lg:items-start text-center lg:text-left group select-none">
+                <div class="w-16 h-16 rounded-full bg-navy text-white font-poppins font-black text-xl flex items-center justify-center shadow-lg group-hover:bg-primary transition-all duration-300 relative">
+                  <span>1</span>
+                  <!-- Pulse element -->
+                  <div class="absolute -inset-1 rounded-full bg-primary/20 opacity-0 group-hover:opacity-100 animate-ping -z-10 duration-1000"></div>
+                </div>
+                <h3 class="mt-6 font-poppins font-bold text-lg text-navy">Set Your Vibe</h3>
+                <p class="mt-3 text-slate-500 text-sm leading-relaxed max-w-xs mx-auto lg:mx-0">
+                  Select your destination, define custom budget margins, and declare your specific travel persona.
+                </p>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="flex flex-col items-center lg:items-start text-center lg:text-left group select-none">
+                <div class="w-16 h-16 rounded-full bg-navy text-white font-poppins font-black text-xl flex items-center justify-center shadow-lg group-hover:bg-primary transition-all duration-300 relative">
+                  <span>2</span>
+                  <div class="absolute -inset-1 rounded-full bg-primary/20 opacity-0 group-hover:opacity-100 animate-ping -z-10 duration-1000"></div>
+                </div>
+                <h3 class="mt-6 font-poppins font-bold text-lg text-navy">Generate with Globi</h3>
+                <p class="mt-3 text-slate-500 text-sm leading-relaxed max-w-xs mx-auto lg:mx-0">
+                  WanderWise passes your choices into our travel models, calculating details, times slots, and dining.
+                </p>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="flex flex-col items-center lg:items-start text-center lg:text-left group select-none">
+                <div class="w-16 h-16 rounded-full bg-navy text-white font-poppins font-black text-xl flex items-center justify-center shadow-lg group-hover:bg-primary transition-all duration-300 relative">
+                  <span>3</span>
+                  <div class="absolute -inset-1 rounded-full bg-primary/20 opacity-0 group-hover:opacity-100 animate-ping -z-10 duration-1000"></div>
+                </div>
+                <h3 class="mt-6 font-poppins font-bold text-lg text-navy">Customize & Track</h3>
+                <p class="mt-3 text-slate-500 text-sm leading-relaxed max-w-xs mx-auto lg:mx-0">
+                  Easily tailor events, monitor active expense categories, and verify coordinates inside your app dashboard.
+                </p>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="flex flex-col items-center lg:items-start text-center lg:text-left group select-none">
+                <div class="w-16 h-16 rounded-full bg-navy text-white font-poppins font-black text-xl flex items-center justify-center shadow-lg group-hover:bg-primary transition-all duration-300 relative">
+                  <span>4</span>
+                  <div class="absolute -inset-1 rounded-full bg-primary/20 opacity-0 group-hover:opacity-100 animate-ping -z-10 duration-1000"></div>
+                </div>
+                <h3 class="mt-6 font-poppins font-bold text-lg text-navy">Wander Wisely</h3>
+                <p class="mt-3 text-slate-500 text-sm leading-relaxed max-w-xs mx-auto lg:mx-0">
+                  Embark happily on your journey with your AI travel buddy active offline and online 24/7 on any device.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3-Tier Pricing -->
+      <section id="pricing" class="py-24 bg-slate-50 border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-16">
+            <h2 class="text-xs uppercase tracking-wider font-extrabold text-primary font-poppins">Clean Subscriptions</h2>
+            <p class="mt-3 font-poppins font-extrabold text-3xl sm:text-4xl text-navy">
+              Simple Rates, Instant Setup
+            </p>
+            <p class="mt-4 text-slate-600 text-base">
+              Access AI smart recommendations, budget checks, and concierge modules with standard free and explorer tiers.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+            <!-- Free Card -->
+            <div class="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
+              <div>
+                <span class="text-slate-400 font-bold uppercase text-xs tracking-widest block mb-1">Starter Group</span>
+                <h3 class="font-poppins font-extrabold text-2xl text-navy">Free</h3>
+                <div class="my-6">
+                  <span class="text-4xl font-extrabold text-navy font-poppins">$0</span>
+                  <span class="text-slate-500 font-medium">/ month</span>
+                </div>
+                <ul class="space-y-4 border-t border-slate-100 pt-6">
+                  <li class="flex items-start space-x-3 text-sm text-slate-600">
+                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                    <span>1 Active generated trip timeline</span>
+                  </li>
+                  <li class="flex items-start space-x-3 text-sm text-slate-600">
+                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                    <span>Basic Globi chat queries</span>
+                  </li>
+                  <li class="flex items-start space-x-3 text-sm text-slate-600">
+                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                    <span>Standard budget calculations</span>
+                  </li>
+                  <li class="flex items-start space-x-3 text-sm text-slate-400 line-through">
+                    <i data-lucide="x" class="w-5 h-5 text-slate-300 shrink-0"></i>
+                    <span>Offline coordinate data</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="pt-8">
+                <button onclick="handleGetStarted()" class="w-full py-3 px-4 border-2 border-navy hover:bg-navy hover:text-white font-semibold rounded-xl text-navy transition-all duration-200 text-sm active:scale-95 cursor-pointer text-center block">
+                  Get Started Free
+                </button>
+              </div>
+            </div>
+
+            <!-- Explorer Premium Card (Highlighted) -->
+            <div class="bg-gradient-to-br from-navyLight to-navy p-8 rounded-3xl text-white shadow-xl hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between relative border-2 border-primary">
+              <span class="absolute top-4 right-4 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full shadow">BEST VALUE</span>
+              <div>
+                <span class="text-primary font-bold uppercase text-xs tracking-widest block mb-1">Solo Traveler</span>
+                <h3 class="font-poppins font-extrabold text-2xl">Explorer</h3>
+                <div class="my-6">
+                  <span class="text-4xl font-extrabold text-white font-poppins">$12</span>
+                  <span class="text-slate-400 font-medium">/ month</span>
+                </div>
+                <ul class="space-y-4 border-t border-white/10 pt-6">
+                  <li class="flex items-start space-x-3 text-sm text-slate-300">
+                    <i data-lucide="check" class="w-5 h-5 text-primary shrink-0"></i>
+                    <span>Unlimited generated trips</span>
+                  </li>
+                  <li class="flex items-start space-x-3 text-sm text-slate-300">
+                    <i data-lucide="check" class="w-5 h-5 text-primary shrink-0"></i>
+                    <span>Priority concierge Globi checks</span>
+                  </li>
+                  <li class="flex items-start space-x-3 text-sm text-slate-300">
+                    <i data-lucide="check" class="w-5 h-5 text-primary shrink-0"></i>
+                    <span>Interactive customized maps</span>
+                  </li>
+                  <li class="flex items-start space-x-3 text-sm text-slate-300">
+                    <i data-lucide="check" class="w-5 h-5 text-primary shrink-0"></i>
+                    <span>Offline exports & itinerary drafts</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="pt-8">
+                <button onclick="handleGetStarted()" class="w-full py-3 px-4 bg-gradient-to-r from-primary to-teal-400 hover:brightness-115 font-semibold rounded-xl text-white transition-all duration-200 text-sm active:scale-95 cursor-pointer text-center block shadow-lg shadow-primary/20">
+                  Upgrade to Explorer
+                </button>
+              </div>
+            </div>
+
+            <!-- Wanderer Card -->
+            <div class="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
+              <div>
+                <span class="text-slate-400 font-bold uppercase text-xs tracking-widest block mb-1">Group Expedition</span>
+                <h3 class="font-poppins font-extrabold text-2xl text-navy">Wanderer</h3>
+                <div class="my-6">
+                  <span class="text-4xl font-extrabold text-navy font-poppins">$29</span>
+                  <span class="text-slate-500 font-medium">/ month</span>
+                </div>
+                <ul class="space-y-4 border-t border-slate-100 pt-6">
+                  <li class="flex items-start space-x-3 text-sm text-slate-600">
+                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                    <span>Everything in Explorer tier</span>
+                  </li>
+                  <li class="flex items-start space-x-3 text-sm text-slate-600">
+                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                    <span>Dynamic multi-user collaborate</span>
+                  </li>
+                  <li class="flex items-start space-x-3 text-sm text-slate-600">
+                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                    <span>Custom budget tracking rings</span>
+                  </li>
+                  <li class="flex items-start space-x-3 text-sm text-slate-600">
+                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                    <span>Auto-sync with flights and hotels</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="pt-8">
+                <button onclick="handleGetStarted()" class="w-full py-3 px-4 border-2 border-navy hover:bg-navy hover:text-white font-semibold rounded-xl text-navy transition-all duration-200 text-sm active:scale-95 cursor-pointer text-center block">
+                  Activate Wanderer
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials Section -->
+      <section id="testimonials" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-16">
+            <h2 class="text-xs uppercase tracking-wider font-extrabold text-coral font-poppins">Traveler Trust</h2>
+            <p class="mt-3 font-poppins font-extrabold text-3xl sm:text-4xl text-navy">
+              Stories from the Horizon
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Testimonial 1 -->
+            <div class="bg-slate-50 p-8 rounded-2xl border border-slate-100 flex flex-col justify-between">
+              <p class="text-slate-600 italic text-sm leading-relaxed">
+                "WanderWise planned my entire Japan trip! Globi was like having an experienced local guide in my pocket. The budget ring kept me perfectly on track."
+              </p>
+              <div class="flex items-center space-x-4 mt-6 pt-6 border-t border-slate-200/60">
+                <div class="w-12 h-12 rounded-full bg-teal-500 font-poppins font-bold text-white text-base flex items-center justify-center shadow-md">
+                  ER
+                </div>
+                <div>
+                  <h4 class="font-semibold text-navy text-sm">Elena R.</h4>
+                  <p class="text-xs text-slate-400">Tokyo & Kyoto Explorer</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Testimonial 2 -->
+            <div class="bg-slate-50 p-8 rounded-2xl border border-slate-100 flex flex-col justify-between">
+              <p class="text-slate-600 italic text-sm leading-relaxed">
+                "Simply incredible. I used to spend hours on spreadsheets. Now, I set my travel persona and get custom itinerary slots instantly. Highly recommended!"
+              </p>
+              <div class="flex items-center space-x-4 mt-6 pt-6 border-t border-slate-200/60">
+                <div class="w-12 h-12 rounded-full bg-coral font-poppins font-bold text-white text-base flex items-center justify-center shadow-md">
+                  MT
+                </div>
+                <div>
+                  <h4 class="font-semibold text-navy text-sm">Marcus T.</h4>
+                  <p class="text-xs text-slate-400">Backpacking Veteran</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Testimonial 3 -->
+            <div class="bg-slate-50 p-8 rounded-2xl border border-slate-100 flex flex-col justify-between">
+              <p class="text-slate-600 italic text-sm leading-relaxed">
+                "The email itinerary export was so clean, my friends thought I hired a private concierge. Absolute game changer on my family trip to Amalfi."
+              </p>
+              <div class="flex items-center space-x-4 mt-6 pt-6 border-t border-slate-200/60">
+                <div class="w-12 h-12 rounded-full bg-navy font-poppins font-bold text-white text-base flex items-center justify-center shadow-md">
+                  SL
+                </div>
+                <div>
+                  <h4 class="font-semibold text-navy text-sm">Sophia L.</h4>
+                  <p class="text-xs text-slate-400">Luxury Travel Enthusiast</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA Banner -->
+      <section class="bg-gradient-to-r from-primary to-emerald-600 text-white py-16">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <h2 class="font-poppins font-black text-3xl sm:text-4xl">Ready to Wander Wisely?</h2>
+          <p class="text-emerald-50 text-base max-w-2xl mx-auto leading-relaxed">
+            Join thousands of smart travelers dynamically mapping out their dreams with help from customized artificial intelligence.
+          </p>
+          <div class="pt-4">
+            <button onclick="handleGetStarted()" class="inline-flex items-center space-x-3 px-8 py-4 bg-navy text-white hover:bg-navyLight font-bold text-base rounded-2xl shadow-xl active:scale-95 transition-all duration-300 cursor-pointer">
+              <span>Get Started Now</span>
+              <i data-lucide="arrow-right" class="w-5 h-5 text-primary"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-Column Footer -->
+      <footer class="bg-navy text-slate-400 py-16 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-12 mb-12">
+            <!-- Col 1 -->
+            <div class="col-span-2 md:col-span-1 space-y-4">
+              <div class="flex items-center space-x-2">
+                <div class="p-2 bg-primary rounded-lg text-white">
+                  <i data-lucide="compass" class="w-5 h-5"></i>
+                </div>
+                <span class="font-poppins font-bold text-xl tracking-tight text-white">WanderWise</span>
+              </div>
+              <p class="text-sm leading-relaxed">
+                Smart companion technology ensuring flawless commutes, calculated spending records, and custom local knowledge.
+              </p>
+              <div class="flex space-x-4 pt-2">
+                <a href="#" class="p-2 bg-slate-800 hover:bg-primary hover:text-white rounded-lg transition-colors duration-200">
+                  <i data-lucide="twitter" class="w-4 h-4"></i>
+                </a>
+                <a href="#" class="p-2 bg-slate-800 hover:bg-primary hover:text-white rounded-lg transition-colors duration-200">
+                  <i data-lucide="facebook" class="w-4 h-4"></i>
+                </a>
+                <a href="#" class="p-2 bg-slate-800 hover:bg-primary hover:text-white rounded-lg transition-colors duration-200">
+                  <i data-lucide="instagram" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Col 2 -->
+            <div>
+              <h4 class="font-poppins font-semibold text-white text-sm uppercase tracking-wider mb-4">Product</h4>
+              <ul class="space-y-3 text-sm">
+                <li><a href="#features" class="hover:text-white transition-colors duration-200">AI Trip Planner</a></li>
+                <li><a href="#features" class="hover:text-white transition-colors duration-200">City Explorer</a></li>
+                <li><a href="#features" class="hover:text-white transition-colors duration-200">Global Concierge</a></li>
+                <li><a href="#pricing" class="hover:text-white transition-colors duration-200">Pricing Tiers</a></li>
+              </ul>
+            </div>
+
+            <!-- Col 3 -->
+            <div>
+              <h4 class="font-poppins font-semibold text-white text-sm uppercase tracking-wider mb-4">Company</h4>
+              <ul class="space-y-3 text-sm">
+                <li><a href="#" class="hover:text-white transition-colors duration-200">About Team</a></li>
+                <li><a href="#" class="hover:text-white transition-colors duration-200">Travel Blog</a></li>
+                <li><a href="#" class="hover:text-white transition-colors duration-200">Press Kit</a></li>
+                <li><a href="#" class="hover:text-white transition-colors duration-200">Careers</a></li>
+              </ul>
+            </div>
+
+            <!-- Col 4 -->
+            <div>
+              <h4 class="font-poppins font-semibold text-white text-sm uppercase tracking-wider mb-4">Support & Contact</h4>
+              <ul class="space-y-3 text-sm">
+                <li><a href="#" class="hover:text-white transition-colors duration-200">FAQ Center</a></li>
+                <li><a href="#" class="hover:text-white transition-colors duration-200">Privacy Policy</a></li>
+                <li><a href="#" class="hover:text-white transition-colors duration-200">Terms of Use</a></li>
+                <li class="pt-2 text-primary text-xs font-semibold">a64557747@gmail.com</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <p>&copy; 2026 WanderWise Inc. All rights reserved.</p>
+            <p>Designed with meticulous craft for elite travelers.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Toast Notifications Area -->
+    <div id="toast-container" class="fixed top-6 right-6 z-[99] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- VIEW 3: AUTHENTICATION (LOGIN & SIGN UP) -->
+    <div id="view-auth" class="hidden min-h-screen bg-gradient-to-b from-navy via-navyLight to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
+      <!-- Background glowing ambient spots -->
+      <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-float"></div>
+      <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-coral/10 rounded-full blur-3xl animate-float" style="animation-delay: 3s"></div>
+
+      <!-- Back button -->
+      <button onclick="switchView('landing')" class="absolute top-6 left-6 flex items-center space-x-2 text-slate-400 hover:text-white transition-colors text-sm font-medium cursor-pointer z-20">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back</span>
+      </button>
+
+      <!-- Auth Card container -->
+      <div class="w-full max-w-md bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-8 shadow-2xl relative z-10 text-white">
+        <!-- Logo Header -->
+        <div class="text-center mb-8">
+          <div class="inline-flex p-3 bg-gradient-to-br from-primary to-emerald-500 rounded-2xl text-white shadow-lg mb-3">
+            <i data-lucide="compass" class="w-7 h-7"></i>
+          </div>
+          <h2 class="font-poppins font-black text-2xl tracking-tight">Wander<span class="text-primary">Wise</span></h2>
+          <p class="text-slate-350 text-xs mt-1">Your AI Travel Companion</p>
+        </div>
+
+        <!-- Auth Tabs buttons -->
+        <div class="bg-navy/55 border border-white/10 p-1 rounded-2xl flex mb-6">
+          <button onclick="switchAuthTab('signin')" id="tab-auth-signin" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 bg-primary text-white cursor-pointer">
+            Sign In
+          </button>
+          <button onclick="switchAuthTab('signup')" id="tab-auth-signup" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 text-slate-400 hover:text-white cursor-pointer">
+            Sign Up
+          </button>
+        </div>
+
+        <!-- SIGN IN FORM -->
+        <form id="form-signin" onsubmit="handleSignInSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Email Address</label>
+            <input type="email" id="signin-email" placeholder="you@example.com" class="w-full bg-navy/60 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold text-white focus:outline-none" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Password</label>
+            <input type="password" id="signin-password" placeholder="••••••••" class="w-full bg-navy/60 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold text-white focus:outline-none" required />
+          </div>
+          <button type="submit" class="w-full py-3 bg-gradient-to-r from-primary to-teal-500 hover:brightness-110 text-white font-bold text-xs rounded-xl shadow-lg transition-all duration-200 cursor-pointer active:scale-95">
+            Sign In
+          </button>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="form-signup" onsubmit="handleSignUpSubmit(event)" class="hidden space-y-4">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Full Name</label>
+            <input type="text" id="signup-name" placeholder="Elena Rostova" class="w-full bg-navy/60 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold text-white focus:outline-none" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Email Address</label>
+            <input type="email" id="signup-email" placeholder="you@example.com" class="w-full bg-navy/60 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold text-white focus:outline-none" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Password</label>
+            <input type="password" id="signup-password" placeholder="••••••••" class="w-full bg-navy/60 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold text-white focus:outline-none" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Confirm Password</label>
+            <input type="password" id="signup-confirm" placeholder="••••••••" class="w-full bg-navy/60 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold text-white focus:outline-none" required />
+          </div>
+          <button type="submit" class="w-full py-3 bg-gradient-to-r from-primary to-teal-500 hover:brightness-110 text-white font-bold text-xs rounded-xl shadow-lg transition-all duration-200 cursor-pointer active:scale-95 font-semibold">
+            Sign Up
+          </button>
+        </form>
+
+        <!-- Divider and Guest button -->
+        <div class="my-6 flex items-center justify-between text-xs text-slate-400 select-none">
+          <span class="w-[40%] h-px bg-white/10"></span>
+          <span>or</span>
+          <span class="w-[40%] h-px bg-white/10"></span>
+        </div>
+
+        <button onclick="handleContinueAsGuest()" type="button" class="w-full py-3 border border-white/15 hover:bg-white/5 text-xs font-bold rounded-xl transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center space-x-2">
+          <span>Continue as Guest</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 4: ONBOARDING WIZARD -->
+    <div id="view-onboarding" class="hidden min-h-screen bg-slate-50 flex items-center justify-center p-4 py-12 relative overflow-hidden">
+      <!-- Ambient background decoration -->
+      <div class="absolute -top-40 -left-40 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+      <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-coral/5 rounded-full blur-3xl"></div>
+
+      <!-- Main Onboarding Card container -->
+      <div class="w-full max-w-2xl bg-white border border-slate-200/80 rounded-3xl p-6 md:p-10 shadow-xl relative z-10">
+        
+        <!-- Wizard Header & Progress Bar -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between text-xs font-bold text-navy uppercase tracking-widest mb-3 select-none">
+            <span id="onboarding-step-indicator">Step 1 of 4</span>
+            <span id="onboarding-step-percent" class="text-primary">25% Complete</span>
+          </div>
+          <!-- Progress bar track -->
+          <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-6">
+            <div id="onboarding-progress-bar" class="bg-primary h-full transition-all duration-300" style="width: 25%"></div>
+          </div>
+          
+          <div class="flex items-center space-x-2 text-primary font-bold text-xs uppercase tracking-wide">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>WanderWise Preferences</span>
+          </div>
+          <h2 id="onboarding-step-title" class="font-poppins font-black text-2xl text-navy mt-1">Tell us about yourself</h2>
+          <p id="onboarding-step-desc" class="text-slate-500 text-sm mt-1">Provide basic parameters to tailor your account setup.</p>
+        </div>
+
+        <!-- STEP 1: BASICS -->
+        <div id="onboarding-step-1" class="onboarding-step space-y-6">
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2">My Full Name</label>
+            <input type="text" id="ob-fullName" placeholder="Elena Rostova" class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold text-navy focus:outline-none" required />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2">Date of Birth</label>
+            <input type="date" id="ob-dob" class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold text-navy focus:outline-none" required />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2">Home City</label>
+            <div class="relative mb-3">
+              <input type="text" id="ob-homeCity" placeholder="Start typing or select a suggestion below..." class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold text-navy focus:outline-none" />
+            </div>
+            <!-- City suggestions list -->
+            <div class="flex flex-wrap gap-2">
+              <button onclick="selectHomeCity('Mumbai')" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg cursor-pointer transition-colors shadow-sm border border-slate-150">Mumbai</button>
+              <button onclick="selectHomeCity('Delhi')" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg cursor-pointer transition-colors shadow-sm border border-slate-150">Delhi</button>
+              <button onclick="selectHomeCity('Bengaluru')" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg cursor-pointer transition-colors shadow-sm border border-slate-150">Bengaluru</button>
+              <button onclick="selectHomeCity('New York')" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg cursor-pointer transition-colors shadow-sm border border-slate-150">New York</button>
+              <button onclick="selectHomeCity('London')" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg cursor-pointer transition-colors shadow-sm border border-slate-150">London</button>
+              <button onclick="selectHomeCity('Paris')" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg cursor-pointer transition-colors shadow-sm border border-slate-150">Paris</button>
+              <button onclick="selectHomeCity('Tokyo')" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg cursor-pointer transition-colors shadow-sm border border-slate-150">Tokyo</button>
+              <button onclick="selectHomeCity('Sydney')" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg cursor-pointer transition-colors shadow-sm border border-slate-150">Sydney</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2">Preferred Currency</label>
+            <div class="grid grid-cols-4 gap-2.5 bg-slate-50 p-1.5 rounded-2xl border border-slate-150">
+              <button onclick="selectCurrency('INR')" id="cur-INR" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 bg-white text-navy shadow-sm">INR (₹)</button>
+              <button onclick="selectCurrency('USD')" id="cur-USD" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50">USD ($)</button>
+              <button onclick="selectCurrency('EUR')" id="cur-EUR" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50">EUR (€)</button>
+              <button onclick="selectCurrency('GBP')" id="cur-GBP" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50">GBP (£)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: TRAVEL STYLE -->
+        <div id="onboarding-step-2" class="onboarding-step hidden space-y-6">
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-3">Choose Your Travel Style (Pick One)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="style-cards-container">
+              <!-- Adventure -->
+              <div onclick="selectTravelStyle('Adventure')" id="style-Adventure" class="p-4 border-2 border-slate-200/80 rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-white flex items-start space-x-3.5">
+                <span class="text-3xl text-gradient-teal">🧭</span>
+                <div>
+                  <h4 class="font-bold text-sm text-navy">Adventure</h4>
+                  <p class="text-[10px] text-slate-400 mt-0.5">High adrenaline, hiking, and dynamic explorations.</p>
+                </div>
+              </div>
+              <!-- Relaxation -->
+              <div onclick="selectTravelStyle('Relaxation')" id="style-Relaxation" class="p-4 border-2 border-slate-200/80 rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-white flex items-start space-x-3.5">
+                <span class="text-3xl">🌴</span>
+                <div>
+                  <h4 class="font-bold text-sm text-navy">Relaxation</h4>
+                  <p class="text-[10px] text-slate-400 mt-0.5">Beaches, resorts, absolute spas, and quiet coordinates.</p>
+                </div>
+              </div>
+              <!-- Cultural -->
+              <div onclick="selectTravelStyle('Cultural')" id="style-Cultural" class="p-4 border-2 border-slate-200/80 rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-white flex items-start space-x-3.5">
+                <span class="text-3xl">🗺️</span>
+                <div>
+                  <h4 class="font-bold text-sm text-navy">Cultural</h4>
+                  <p class="text-[10px] text-slate-400 mt-0.5">History, traditional art, museums, and quiet landmarks.</p>
+                </div>
+              </div>
+              <!-- Foodie -->
+              <div onclick="selectTravelStyle('Foodie')" id="style-Foodie" class="p-4 border-2 border-slate-200/80 rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-white flex items-start space-x-3.5">
+                <span class="text-3xl">🍜</span>
+                <div>
+                  <h4 class="font-bold text-sm text-navy">Foodie</h4>
+                  <p class="text-[10px] text-slate-400 mt-0.5">Local food stalls, street tastings, and Michelin parameters.</p>
+                </div>
+              </div>
+              <!-- Backpacker -->
+              <div onclick="selectTravelStyle('Backpacker')" id="style-Backpacker" class="p-4 border-2 border-primary rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-primary/5 flex items-start space-x-3.5">
+                <span class="text-3xl">🎒</span>
+                <div>
+                  <h4 class="font-bold text-sm text-navy">Backpacker</h4>
+                  <p class="text-[10px] text-slate-400 mt-0.5">Budget-friendly hostels, active transit, and dynamic plans.</p>
+                </div>
+              </div>
+              <!-- Luxury -->
+              <div onclick="selectTravelStyle('Luxury')" id="style-Luxury" class="p-4 border-2 border-slate-200/80 rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-white flex items-start space-x-3.5">
+                <span class="text-3xl">🛎️</span>
+                <div>
+                  <h4 class="font-bold text-sm text-navy">Luxury</h4>
+                  <p class="text-[10px] text-slate-400 mt-0.5">Michelin culinary, luxury resort suites, and private drivers.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2">Preferred Trip Duration</label>
+            <div class="grid grid-cols-4 gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-150">
+              <button onclick="selectDuration('Weekend')" id="dur-Weekend" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50">Weekend</button>
+              <button onclick="selectDuration('1 week')" id="dur-1-week" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50">1 Week</button>
+              <button onclick="selectDuration('2 weeks')" id="dur-2-weeks" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 bg-white text-navy shadow-sm">2 Weeks</button>
+              <button onclick="selectDuration('1 month+')" id="dur-1-month" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50">1 Month+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: BUDGET & STAY -->
+        <div id="onboarding-step-3" class="onboarding-step hidden space-y-6">
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-3">Choose Your Budget Tier (Pick One)</label>
+            <div class="grid grid-cols-3 gap-3">
+              <!-- Budget -->
+              <div onclick="selectBudgetTier('Budget')" id="bud-Budget" class="p-4 border-2 border-slate-200/80 rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-white text-center">
+                <span class="text-2xl block mb-1">🪙</span>
+                <h4 class="font-bold text-xs sm:text-sm text-navy">Budget</h4>
+                <p id="hint-Budget" class="text-[9px] text-slate-400 mt-1 font-mono">₹1,500/day</p>
+              </div>
+              <!-- Mid-range -->
+              <div onclick="selectBudgetTier('Mid-range')" id="bud-Mid-range" class="p-4 border-2 border-primary rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-primary/5 text-center">
+                <span class="text-2xl block mb-1">💳</span>
+                <h4 class="font-bold text-xs sm:text-sm text-navy">Mid-range</h4>
+                <p id="hint-Mid-range" class="text-[9px] text-slate-400 mt-1 font-mono">₹5,000/day</p>
+              </div>
+              <!-- Luxury -->
+              <div onclick="selectBudgetTier('Luxury')" id="bud-Luxury" class="p-4 border-2 border-slate-200/80 rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-white text-center">
+                <span class="text-2xl block mb-1">💎</span>
+                <h4 class="font-bold text-xs sm:text-sm text-navy">Luxury</h4>
+                <p id="hint-Luxury" class="text-[9px] text-slate-400 mt-1 font-mono">₹15,000/day</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-3">Accommodation Preferences (Multi-Select)</label>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleChip('accommodation', 'Hostel')" id="accom-Hostel" type="button" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Hostel</button>
+              <button onclick="toggleChip('accommodation', 'Hotel')" id="accom-Hotel" type="button" class="px-4 py-2.5 bg-primary text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Hotel</button>
+              <button onclick="toggleChip('accommodation', 'Airbnb')" id="accom-Airbnb" type="button" class="px-4 py-2.5 bg-primary text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Airbnb</button>
+              <button onclick="toggleChip('accommodation', 'Resort')" id="accom-Resort" type="button" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Resort</button>
+              <button onclick="toggleChip('accommodation', 'Homestay')" id="accom-Homestay" type="button" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Homestay</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-3">Travel Companion (Pick One)</label>
+            <div class="grid grid-cols-4 gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-150">
+              <button onclick="selectCompanion('Solo')" id="comp-Solo" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 bg-white text-navy shadow-sm">Solo 👤</button>
+              <button onclick="selectCompanion('Couple')" id="comp-Couple" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50">Couple 👫</button>
+              <button onclick="selectCompanion('Family')" id="comp-Family" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50">Family 👨‍👩‍👧</button>
+              <button onclick="selectCompanion('Friends')" id="comp-Friends" type="button" class="py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50">Friends 👥</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: PREFERENCES & RESTRICTIONS -->
+        <div id="onboarding-step-4" class="onboarding-step hidden space-y-6">
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-3">Dietary Preferences (Multi-Select)</label>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleChip('foodPrefs', 'No Preference')" id="diet-No Preference" type="button" class="px-3.5 py-2 bg-primary text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">No Preference</button>
+              <button onclick="toggleChip('foodPrefs', 'Vegetarian')" id="diet-Vegetarian" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Vegetarian</button>
+              <button onclick="toggleChip('foodPrefs', 'Vegan')" id="diet-Vegan" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Vegan</button>
+              <button onclick="toggleChip('foodPrefs', 'Halal')" id="diet-Halal" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Halal</button>
+              <button onclick="toggleChip('foodPrefs', 'Kosher')" id="diet-Kosher" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Kosher</button>
+              <button onclick="toggleChip('foodPrefs', 'Gluten-Free')" id="diet-Gluten-Free" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Gluten-Free</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-3">Personal Interests (Multi-Select)</label>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleChip('interests', 'Beaches')" id="int-Beaches" type="button" class="px-3.5 py-2 bg-primary text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Beaches 🏖️</button>
+              <button onclick="toggleChip('interests', 'Mountains')" id="int-Mountains" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Mountains 🏔️</button>
+              <button onclick="toggleChip('interests', 'History')" id="int-History" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">History 🏛️</button>
+              <button onclick="toggleChip('interests', 'Nightlife')" id="int-Nightlife" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Nightlife 🥂</button>
+              <button onclick="toggleChip('interests', 'Food')" id="int-Food" type="button" class="px-3.5 py-2 bg-primary text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Food 🍜</button>
+              <button onclick="toggleChip('interests', 'Shopping')" id="int-Shopping" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Shopping 🛍️</button>
+              <button onclick="toggleChip('interests', 'Wildlife')" id="int-Wildlife" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Wildlife 🦁</button>
+              <button onclick="toggleChip('interests', 'Adventure Sports')" id="int-Adventure Sports" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Adventure Sports 🪂</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-3">Languages Spoken (Multi-Select)</label>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleChip('languages', 'English')" id="lang-English" type="button" class="px-3 py-1.5 bg-primary text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">English</button>
+              <button onclick="toggleChip('languages', 'Hindi')" id="lang-Hindi" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-650 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Hindi</button>
+              <button onclick="toggleChip('languages', 'Spanish')" id="lang-Spanish" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-650 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Spanish</button>
+              <button onclick="toggleChip('languages', 'French')" id="lang-French" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-650 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">French</button>
+              <button onclick="toggleChip('languages', 'Japanese')" id="lang-Japanese" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-650 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Japanese</button>
+              <button onclick="toggleChip('languages', 'Mandarin')" id="lang-Mandarin" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-650 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Mandarin</button>
+              <button onclick="toggleChip('languages', 'German')" id="lang-German" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">German</button>
+              <button onclick="toggleChip('languages', 'Italian')" id="lang-Italian" type="button" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200">Italian</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2">Mobility Level</label>
+            <!-- Customized slider with indicators -->
+            <div class="space-y-2.5">
+              <input type="range" id="ob-mobility" min="1" max="3" value="2" class="w-full accent-primary h-2 bg-slate-100 rounded-lg cursor-pointer" oninput="updateMobilityLabel(this.value)" />
+              <div class="flex justify-between text-[10px] font-extrabold text-slate-400 uppercase tracking-widest px-1 select-none">
+                <span id="mob-lbl-1" class="text-slate-400">Low</span>
+                <span id="mob-lbl-2" class="text-primary font-black">Moderate</span>
+                <span id="mob-lbl-3" class="text-slate-400">High</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: FINAL SUMMARY CARD -->
+        <div id="onboarding-step-5" class="onboarding-step hidden space-y-6">
+          <div class="bg-[#14B8A6]/10 border border-primary/20 p-5 rounded-3xl text-center space-y-2">
+            <div class="inline-flex p-2.5 bg-primary text-white rounded-full mx-auto">
+              <i data-lucide="check" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-poppins font-bold text-sm text-primary uppercase tracking-widest">Profile Ready for Exploration</h3>
+            <p class="text-[11px] text-navy font-semibold">Your custom travel persona has been generated!</p>
+          </div>
+
+          <!-- Summary Parameters list -->
+          <div class="bg-slate-50 border border-slate-150 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-150 pb-3">
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Travel Persona</span>
+              <span id="sum-persona" class="text-[10px] font-black text-white bg-primary px-3 py-1.5 rounded-lg uppercase tracking-wide">Foodie Mid-range Explorer</span>
+            </div>
+
+            <div class="flex items-center justify-between border-b border-slate-150 pb-3">
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Daily Spending Limit</span>
+              <span id="sum-dailyBudget" class="text-xs font-bold text-navy font-mono">$100 / day</span>
+            </div>
+
+            <div class="space-y-2 border-b border-slate-150 pb-3.5">
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-1">Recommended Budget Split</span>
+              <div class="grid grid-cols-5 gap-2 text-center" id="sum-budgetSplit">
+                <div class="bg-white border border-slate-150 p-2 rounded-xl">
+                  <div class="text-[9px] text-slate-400 font-bold uppercase">Stay</div>
+                  <div class="text-[10px] font-extrabold text-navy font-mono truncate" id="split-stay">40%</div>
+                </div>
+                <div class="bg-white border border-slate-150 p-2 rounded-xl">
+                  <div class="text-[9px] text-slate-400 font-bold uppercase">Food</div>
+                  <div class="text-[10px] font-extrabold text-navy font-mono truncate" id="split-food">25%</div>
+                </div>
+                <div class="bg-white border border-slate-150 p-2 rounded-xl">
+                  <div class="text-[9px] text-slate-400 font-bold uppercase">Transit</div>
+                  <div class="text-[10px] font-extrabold text-navy font-mono truncate" id="split-transport">15%</div>
+                </div>
+                <div class="bg-white border border-slate-150 p-2 rounded-xl">
+                  <div class="text-[9px] text-slate-400 font-bold uppercase">Activity</div>
+                  <div class="text-[10px] font-extrabold text-navy font-mono truncate" id="split-activities">15%</div>
+                </div>
+                <div class="bg-white border border-slate-150 p-2 rounded-xl">
+                  <div class="text-[9px] text-slate-400 font-bold uppercase">Shop</div>
+                  <div class="text-[10px] font-extrabold text-navy font-mono truncate animate-pulse-soft" id="split-shopping">5%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 text-xs font-semibold">
+              <div class="space-y-1">
+                <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Home Base</span>
+                <div id="sum-homeBase" class="text-navy text-xs font-extrabold">Mumbai, IN</div>
+              </div>
+              <div class="space-y-1">
+                <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Accommodations</span>
+                <div id="sum-accom" class="text-navy text-xs font-extrabold truncate">Hotel, Airbnb</div>
+              </div>
+              <div class="space-y-1">
+                <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Companions</span>
+                <div id="sum-companions" class="text-navy text-xs font-extrabold">Solo Explorer</div>
+              </div>
+              <div class="space-y-1">
+                <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Diet & Interests</span>
+                <div id="sum-dietInterests" class="text-navy text-xs font-extrabold truncate">No Preference, Beaches</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Start click CTA -->
+          <button onclick="handleFinishOnboarding()" type="button" class="w-full py-3.5 bg-gradient-to-r from-primary via-emerald-500 to-teal-400 hover:brightness-110 text-white font-bold text-xs rounded-xl shadow-lg transition-all duration-200 cursor-pointer active:scale-95 flex items-center justify-center space-x-2">
+            <span>Start Exploring WanderWise</span>
+            <i data-lucide="compass" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Buttons inside Wizard footer -->
+        <div id="onboarding-footer-btns" class="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between select-none">
+          <button onclick="handleOnboardingBack()" id="ob-btn-back" type="button" class="px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-650 hover:text-navy font-bold text-xs rounded-xl cursor-pointer transition-all duration-200 flex items-center space-x-1.5">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>Previous Step</span>
+          </button>
+
+          <button onclick="handleOnboardingNext()" id="ob-btn-next" type="button" class="px-5 py-2.5 bg-navy hover:bg-navyLight text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200 flex items-center space-x-1.5">
+            <span>Next Step</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- VIEW 2: APP SHELL -->
+    <div id="view-app" class="hidden min-h-screen bg-light flex flex-col md:flex-row">
+      <!-- Left Sidebar Navigation (Desktop) -->
+      <aside class="hidden md:flex flex-col w-64 bg-navy text-slate-300 border-r border-slate-800 shrink-0 select-none">
+        <!-- Brand Link -->
+        <div class="p-6 border-b border-white/5 flex items-center space-x-2">
+          <div class="p-2 bg-gradient-to-br from-primary to-emerald-500 rounded-xl text-white shadow-lg">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <span class="font-poppins font-bold text-lg text-white">WanderWise</span>
+        </div>
+
+        <!-- Sidebar tabs list -->
+        <nav class="flex-1 p-4 space-y-1">
+          <!-- Dashboard Tab -->
+          <button onclick="switchTab('dashboard')" id="sidebar-tab-dashboard" class="sidebar-tab-btn w-full items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer flex text-white bg-primary/10 border-l-[3px] border-primary">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span>Dashboard</span>
+          </button>
+          
+          <!-- Trips Tab -->
+          <button onclick="switchTab('trips')" id="sidebar-tab-trips" class="sidebar-tab-btn w-full items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer flex hover:bg-white/5 hover:text-white">
+            <i data-lucide="map" class="w-5 h-5"></i>
+            <span>Trips</span>
+          </button>
+
+          <!-- Explore Tab -->
+          <button onclick="switchTab('explore')" id="sidebar-tab-explore" class="sidebar-tab-btn w-full items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer flex hover:bg-white/5 hover:text-white">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+            <span>Explore</span>
+          </button>
+
+          <!-- AI Concierge Tab -->
+          <button onclick="switchTab('concierge')" id="sidebar-tab-concierge" class="sidebar-tab-btn w-full items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer flex hover:bg-white/5 hover:text-white">
+            <i data-lucide="sparkles" class="w-5 h-5 text-coral"></i>
+            <span>AI Concierge</span>
+          </button>
+
+          <!-- Profile Tab -->
+          <button onclick="switchTab('profile')" id="sidebar-tab-profile" class="sidebar-tab-btn w-full items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer flex hover:bg-white/5 hover:text-white">
+            <i data-lucide="user-circle" class="w-5 h-5"></i>
+            <span>Profile</span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Footer Action (Logout) -->
+        <div class="p-4 border-t border-white/5">
+          <button onclick="handleLogout()" class="w-full flex items-center space-x-3 px-4 py-3 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer">
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- App Header & Content Panel (Desktop viewport or Mobile View container) -->
+      <main class="flex-1 flex flex-col h-screen overflow-hidden min-w-0 pb-16 md:pb-0">
+        <!-- Top App Toolbar (Sticky-ish) -->
+        <header class="h-16 border-b border-slate-200 bg-white px-6 flex items-center justify-between shrink-0">
+          <div class="flex items-center space-x-3">
+            <span class="md:hidden font-poppins font-black text-lg text-navy">WanderWise</span>
+            <div class="hidden md:flex items-center space-x-2 text-xs font-semibold text-slate-400 uppercase tracking-widest bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>Wander Engine v2.0 Active</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Active Status Profile Widget -->
+          <div class="flex items-center space-x-4">
+            <div class="text-right">
+              <div class="text-xs font-bold text-navy" id="header-user-name">Elena R.</div>
+              <div class="text-[10px] uppercase font-bold text-primary tracking-wide">Backpacker Vibe</div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-[#FF8E72]/20 text-coral font-poppins font-bold text-sm flex items-center justify-center border border-coral/30 cursor-pointer" onclick="switchTab('profile')">
+              ER
+            </div>
+          </div>
+        </header>
+
+        <!-- Active View/Tab Contents (Custom-scrollbar applied to handle scroll dynamically inside app shell) -->
+        <div class="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar">
+          
+          <!-- TAB 1: DASHBOARD -->
+          <div id="tab-dashboard" class="tab-content block space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="font-poppins font-extrabold text-2xl md:text-3xl text-navy" id="welcome-header">Welcome Back, Elena!</h1>
+                <p class="text-slate-500 text-sm mt-1">Here is a quick snapshot of your upcoming adventures and logs.</p>
+              </div>
+              
+              <!-- Travel Vibe Controls for instant UI updates -->
+              <div class="bg-white border border-slate-200/80 rounded-xl p-1.5 shadow-sm flex items-center space-x-1 shrink-0 self-start sm:self-auto">
+                <span class="text-xs font-bold text-slate-400 px-2 select-none uppercase tracking-wider">Vibe:</span>
+                <button onclick="changeVibe('Backpack')" id="vibe-backpack" class="vibe-btn text-xs font-bold px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer bg-primary text-white">🎒 Backpacker</button>
+                <button onclick="changeVibe('Relax')" id="vibe-relax" class="vibe-btn text-xs font-bold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-all duration-200 cursor-pointer">🌴 Relaxed</button>
+                <button onclick="changeVibe('Luxury')" id="vibe-luxury" class="vibe-btn text-xs font-bold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-all duration-200 cursor-pointer">🛎️ Luxury</button>
+              </div>
+            </div>
+
+            <!-- Bento Grid of Main Components -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              <!-- LEFT & CENTER: Upcoming Trip & Actions -->
+              <div class="lg:col-span-2 space-y-6">
+                <!-- Upcoming Trip Card Placeholder (Dashed + fully visual render) -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between min-h-[220px]">
+                  <span class="absolute top-4 right-4 text-[10px] bg-sky-50 text-sky-600 border border-sky-200 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Upcoming Trip Card</span>
+                  <div class="space-y-4">
+                    <div class="flex items-center space-x-3 text-primary">
+                      <i data-lucide="plane-takeoff" class="w-6 h-6"></i>
+                      <h3 class="font-poppins font-bold text-lg text-navy">Upcoming Trip: Kyoto & Tokyo, JP</h3>
+                    </div>
+                    <p class="text-slate-500 text-sm max-w-lg leading-relaxed">
+                      AI is waiting to compile your packing requirements and hotel check-in notifications. Adjust your travel vibe to refresh this recommendation list.
+                    </p>
+                    <div class="inline-flex flex-wrap gap-2 pt-2">
+                      <span class="text-xs bg-slate-100 text-slate-600 font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i> Oct 12 - Oct 22</span>
+                      <span class="text-xs bg-slate-100 text-slate-600 font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-slate-400"></i> 1 Person</span>
+                      <span class="text-xs bg-primary/10 text-primary font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5"><i data-lucide="tag" class="w-3.5 h-3.5"></i> Vibe: <span id="trip-vibe-tag">Backpacking</span></span>
+                    </div>
+                  </div>
+                  <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs text-slate-400 font-medium">Click to adjust parameters in Trips tab</span>
+                    <button onclick="switchTab('trips')" class="text-xs font-bold text-primary hover:text-navy flex items-center space-x-1">
+                      <span>View Trips Panel</span>
+                      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Visited Places Map Placeholder (Interactive illustration) -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                  <span class="absolute top-4 right-4 text-[10px] bg-emerald-50 text-emerald-600 border border-emerald-200 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Visited Places Map</span>
+                  
+                  <div class="flex items-center space-x-3 text-teal-600 mb-4">
+                    <i data-lucide="globe" class="w-6 h-6 animate-spin duration-[40s]"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">My Interactive Wander-Map</h3>
+                  </div>
+                  <p class="text-slate-500 text-sm mb-6 max-w-xl">
+                    Connect coordinates, calculate travel counts, and unlock regional badges. Check off countries below to instantly mock-log them on your map dashboard!
+                  </p>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl">
+                    <label class="flex items-center space-x-2.5 p-2 bg-white rounded-xl border border-slate-150 cursor-pointer select-none">
+                      <input type="checkbox" checked onchange="toggleMapCheck()" class="rounded text-primary focus:ring-primary w-4 h-4 tracking-country" />
+                      <span class="text-xs font-semibold text-slate-700">🇯🇵 Japan</span>
+                    </label>
+                    <label class="flex items-center space-x-2.5 p-2 bg-white rounded-xl border border-slate-150 cursor-pointer select-none">
+                      <input type="checkbox" onchange="toggleMapCheck()" class="rounded text-primary focus:ring-primary w-4 h-4 tracking-country" />
+                      <span class="text-xs font-semibold text-slate-700">🇫🇷 France</span>
+                    </label>
+                    <label class="flex items-center space-x-2.5 p-2 bg-white rounded-xl border border-slate-150 cursor-pointer select-none">
+                      <input type="checkbox" checked onchange="toggleMapCheck()" class="rounded text-primary focus:ring-primary w-4 h-4 tracking-country" />
+                      <span class="text-xs font-semibold text-slate-700">🇮🇹 Italy</span>
+                    </label>
+                    <label class="flex items-center space-x-2.5 p-2 bg-white rounded-xl border border-slate-150 cursor-pointer select-none">
+                      <input type="checkbox" onchange="toggleMapCheck()" class="rounded text-primary focus:ring-primary w-4 h-4 tracking-country" />
+                      <span class="text-xs font-semibold text-slate-700">🇮🇩 Bali</span>
+                    </label>
+                  </div>
+
+                  <div class="mt-4 flex items-center justify-between text-xs text-slate-400">
+                    <div>Unlocked Badges: <span class="font-bold text-navy" id="badge-count">2 / 4 Badges</span></div>
+                    <span class="italic text-slate-400 font-medium">Points feed: <span id="map-logs-text">Japan, Italy</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT PANEL: Budget Snapshot & Quick Actions -->
+              <div class="space-y-6">
+                <!-- Budget Snapshot Placeholder (Interactive with math log) -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between">
+                  <span class="absolute top-4 right-4 text-[10px] bg-emerald-50 text-emerald-600 border border-emerald-200 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Budget Snapshot</span>
+                  <div class="space-y-4">
+                    <div class="flex items-center space-x-3 text-emerald-600">
+                      <i data-lucide="wallet" class="w-6 h-6"></i>
+                      <h3 class="font-poppins font-bold text-lg text-navy">Trip Budget Snap</h3>
+                    </div>
+                    
+                    <div class="bg-slate-50 p-4 rounded-xl space-y-3">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Logged Spend</span>
+                        <span class="text-sm font-bold text-navy"><span id="spend-currency-symbol">$</span><span id="spend-amount">450</span> / <span id="spend-currency-limit-symbol">$</span><span id="spend-limit">1,200</span></span>
+                      </div>
+                      <!-- Progress bar -->
+                      <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div class="bg-emerald-500 h-full transition-all duration-300" id="spend-bar" style="width: 37.5%"></div>
+                      </div>
+                    </div>
+
+                    <!-- Quick add expense button -->
+                    <button onclick="logQuickExpense()" class="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md cursor-pointer transition-colors active:scale-95 flex items-center justify-center space-x-1">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span>Simulate Logging +$50 Expense</span>
+                    </button>
+                  </div>
+                  <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                    <span>Target Vibe Scale:</span>
+                    <span class="font-bold text-emerald-500" id="vibe-budget-calc">Saver Mode</span>
+                  </div>
+                </div>
+
+                <!-- Travel Persona Placeholder -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                  <span class="absolute top-4 right-4 text-[10px] bg-[#FF8E72]/10 text-coral border border-coral/30 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Travel Persona</span>
+                  
+                  <div class="flex items-center space-x-3 text-coral mb-4">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">Travel Persona Status</h3>
+                  </div>
+                  
+                  <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                      <div class="bg-[#FF8E72]/10 p-2.5 text-coral rounded-xl font-mono text-xs font-bold" id="persona-badge-visual">
+                        🎒 BACKPACK
+                      </div>
+                      <div>
+                        <div class="text-xs font-bold text-navy" id="persona-name">Adventurous Backpacker</div>
+                        <div class="text-[10px] text-slate-400">Prefers hostels, local food & buses</div>
+                      </div>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                      Your travel persona determines Globi’s custom suggestions and sets the default parameters on your budgeting snapshot automatically.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Quick Actions Grid Placeholder -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                  <span class="absolute top-4 right-4 text-[10px] bg-slate-100 text-slate-650 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Quick Actions</span>
+                  
+                  <div class="flex items-center space-x-3 text-slate-600 mb-4">
+                    <i data-lucide="zap" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">Quick Shortcuts</h3>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <button onclick="switchTab('trips')" class="p-3 bg-slate-50 hover:bg-slate-100 rounded-xl text-center cursor-pointer border border-slate-100">
+                      <i data-lucide="sparkles" class="w-5 h-5 text-primary mx-auto mb-1"></i>
+                      <div class="text-xs font-bold text-navy">Suggest Daily Plan</div>
+                    </button>
+                    <button onclick="switchTab('concierge')" class="p-3 bg-slate-50 hover:bg-slate-100 rounded-xl text-center cursor-pointer border border-slate-100">
+                      <i data-lucide="messages-square" class="w-5 h-5 text-coral mx-auto mb-1"></i>
+                      <div class="text-xs font-bold text-navy">Ask Globi Concierge</div>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: TRIPS -->
+          <div id="tab-trips" class="tab-content hidden space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="font-poppins font-extrabold text-2xl md:text-3xl text-navy">Your Wander-Trips Library</h1>
+                <p class="text-slate-500 text-sm mt-1">Generate AI suggested routes or catalog complete history sheets.</p>
+              </div>
+              <button onclick="simulateAITripGenerate()" class="px-5 py-3 bg-primary hover:bg-teal-600 text-white font-bold text-sm rounded-xl cursor-pointer shadow-md transition-colors active:scale-95 flex items-center space-x-2">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>Suggest AI Custom Trip</span>
+              </button>
+            </div>
+
+            <!-- Suggestion Engine feedback block -->
+            <div id="ai-generation-overlay" class="hidden bg-gradient-to-r from-navyLight to-slate-900 border border-white/10 rounded-2xl p-6 text-white text-center space-y-4 animate-pulse-soft">
+              <div class="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
+              <h3 class="font-poppins font-bold text-sm text-primary">GLOBI TRAVEL PARSING IN PROGRESS</h3>
+              <p class="text-xs text-slate-300 max-w-sm mx-auto">We are scanning local schedules, maps, dining vibes, and meteorological patterns to design Kyoto itinerary slots...</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              <!-- LEFT & CENTER: AI Suggested Trip Details -->
+              <div class="lg:col-span-2 space-y-6">
+                <!-- AI Suggested Trip Card Placeholder -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden" id="ai-trip-recs">
+                  <span class="absolute top-4 right-4 text-[10px] bg-primary/10 text-primary border border-primary/20 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — AI Suggested Trip</span>
+                  
+                  <div class="flex items-center space-x-3 text-primary mb-6">
+                    <i data-lucide="compass" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy" id="ai-rec-title">Active AI Suggested Trip: Paris Express</h3>
+                  </div>
+
+                  <div class="bg-slate-50 p-6 rounded-2xl border border-slate-150 space-y-4 relative">
+                    <div class="flex justify-between items-start">
+                      <div>
+                        <span class="text-[10px] bg-primary text-white font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider">GLOBI'S FAVORITE</span>
+                        <h4 class="font-poppins text-lg font-bold text-navy mt-1.5" id="ai-rec-city">Paris & Versailles, France</h4>
+                      </div>
+                      <div class="text-right text-xs text-slate-400 font-semibold" id="ai-rec-days">7 Days Plan</div>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed" id="ai-rec-desc">
+                      Experience Europe with an optimal budget balance. Spend days browsing Montmartre, exploring the Louvre on lower density slots, and enjoying standard regional bakeries outside typical tourist traps.
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-2" id="ai-rec-tags">
+                      <span class="text-[10px] px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 font-bold">🥐 Bakers Choice</span>
+                      <span class="text-[10px] px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 font-bold">🚶 Flat Walking Route</span>
+                      <span class="text-[10px] px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 font-bold">🍷 Budget-Fine Dining</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Destination Library Card Placeholder -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                  <span class="absolute top-4 right-4 text-[10px] bg-orange-50 text-coral border border-coral/20 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Destination Library</span>
+                  
+                  <div class="flex items-center space-x-3 text-coral mb-6">
+                    <i data-lucide="folder-heart" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">Pre-Saved Inspirations</h3>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-150 flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <span class="text-xl">🇮🇩</span>
+                        <div>
+                          <div class="text-xs font-bold text-navy">Ubud, Bali</div>
+                          <div class="text-[10px] text-slate-400">Budget: Moderate</div>
+                        </div>
+                      </div>
+                      <button class="p-1.5 hover:bg-rose-50 hover:text-rose-500 rounded-lg text-slate-300 transition-colors cursor-pointer"><i data-lucide="heart" class="w-4 h-4 fill-rose-500 text-rose-500"></i></button>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-150 flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <span class="text-xl">🏔️</span>
+                        <div>
+                          <div class="text-xs font-bold text-navy">Zermatt, Switzerland</div>
+                          <div class="text-[10px] text-slate-400">Budget: Dynamic / Luxury</div>
+                        </div>
+                      </div>
+                      <button class="p-1.5 hover:bg-rose-50 hover:text-rose-500 rounded-lg text-slate-300 transition-colors cursor-pointer"><i data-lucide="heart" class="w-4 h-4 fill-rose-500 text-rose-500"></i></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT PANEL: Trip History & Stats -->
+              <div class="space-y-6">
+                <!-- Trip History Placeholder -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden h-full">
+                  <span class="absolute top-4 right-4 text-[10px] bg-slate-50 text-slate-500 border border-slate-200 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Trip History</span>
+                  
+                  <div class="flex items-center space-x-3 text-slate-500 mb-6">
+                    <i data-lucide="history" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">Adventure Logs</h3>
+                  </div>
+
+                  <div class="space-y-6 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-100">
+                    <div class="flex items-start space-x-4 relative">
+                      <div class="w-7.5 h-7.5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 z-10 shadow-sm">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <div class="text-xs font-bold text-navy">Rome, Italy (Spring 2026)</div>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Checked off 14 itinerary entries. Saved $120 using budget rings alert.</p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4 relative">
+                      <div class="w-7.5 h-7.5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 z-10 shadow-sm">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <div class="text-xs font-bold text-slate-650">Barcelona, Spain (Winter 2025)</div>
+                        <p class="text-[10px] text-slate-400 mt-0.5">3-Day short weekend check-in. Explore slot parsed perfectly.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- TAB 3: EXPLORE -->
+          <div id="tab-explore" class="tab-content hidden space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="font-poppins font-extrabold text-2xl md:text-3xl text-navy">Explore & Coordinates</h1>
+                <p class="text-slate-500 text-sm mt-1">Review active events, budget allocations, and today's timeline slots.</p>
+              </div>
+            </div>
+
+            <!-- Explore Bento Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              <!-- LEFT: Places Search & Quick Facts Panel -->
+              <div class="space-y-6">
+                <!-- Places & Events Search Placeholder -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                  <span class="absolute top-4 right-4 text-[10px] bg-[#FF8E72]/10 text-coral border border-coral/20 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Places & Events Search</span>
+                  
+                  <div class="flex items-center space-x-3 text-coral mb-4">
+                    <i data-lucide="search" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">Local Event Finder</h3>
+                  </div>
+
+                  <p class="text-xs text-slate-500 mb-4Leading-relaxed">
+                    Search historical libraries, cultural gatherings, and local alerts in real-time.
+                  </p>
+
+                  <div class="relative">
+                    <input type="text" placeholder="e.g. Kyoto ramen cafes, museums..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-coral focus:ring-1 focus:ring-coral rounded-xl text-xs font-semibold focus:outline-none" disabled />
+                    <i data-lucide="lock" class="absolute left-3.5 top-3 w-4 h-4 text-slate-400"></i>
+                  </div>
+                </div>
+
+                <!-- Quick Facts Panel -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                  <span class="absolute top-4 right-4 text-[10px] bg-slate-50 text-slate-500 border border-slate-200 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Quick Facts Panel</span>
+                  
+                  <div class="flex items-center space-x-3 text-indigo-500 mb-4">
+                    <i data-lucide="info" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">Kyoto Quick Rules</h3>
+                  </div>
+
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between text-xs font-medium border-b border-slate-100 pb-2 text-slate-600">
+                      <span>💰 Tip Practice:</span>
+                      <span class="font-bold text-navy">No tipping (customary)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-medium border-b border-slate-100 pb-2 text-slate-600">
+                      <span>🚇 Train Etiquette:</span>
+                      <span class="font-bold text-navy">Keep phone on silent</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-medium border-b border-slate-100 pb-2 text-slate-600">
+                      <span>🔌 Power Voltage:</span>
+                      <span class="font-bold text-navy">100V Type A</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MIDDLE & RIGHT: Today's Itinerary Slots & Budget Ring -->
+              <div class="lg:col-span-2 space-y-6 col-span-1">
+                <!-- Today’s Itinerary Slots Placeholder (Drag/drop simulator) -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                  <span class="absolute top-4 right-4 text-[10px] bg-primary/10 text-primary border border-primary/20 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Today’s Itinerary Slots</span>
+                  
+                  <div class="flex items-center space-x-3 text-primary mb-6">
+                    <i data-lucide="calendar" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">Today's Dynamic Timeline</h3>
+                  </div>
+
+                  <div class="space-y-3" id="timeline-slots-container">
+                    <!-- Event Slot 1 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-150 flex items-center justify-between hover:border-primary transition-colors group select-none">
+                      <div class="flex items-center space-x-3">
+                        <div class="text-xs font-mono font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">09:00 AM</div>
+                        <div>
+                          <div class="text-xs font-bold text-navy">Golden Pavilion (Kinkaku-ji)</div>
+                          <p class="text-[10px] text-slate-400">Targeting lowest crowd factor slot</p>
+                        </div>
+                      </div>
+                      <span class="text-[10px] text-emerald-500 font-bold bg-emerald-50 px-2 py-0.5 rounded uppercase">Verified</span>
+                    </div>
+
+                    <!-- Event Slot 2 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-150 flex items-center justify-between hover:border-primary transition-colors group select-none">
+                      <div class="flex items-center space-x-3">
+                        <div class="text-xs font-mono font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">12:30 PM</div>
+                        <div>
+                          <div class="text-xs font-bold text-navy">Nishiki Traditional Food Market</div>
+                          <p class="text-[10px] text-slate-400">Simulate dining options near Kyoto Station</p>
+                        </div>
+                      </div>
+                      <span class="text-[10px] text-coral font-bold bg-[#FF8E72]/10 px-2 py-0.5 rounded uppercase">Lunch Vibe</span>
+                    </div>
+
+                    <!-- Event Slot 3 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-150 flex items-center justify-between hover:border-primary transition-colors group select-none">
+                      <div class="flex items-center space-x-3">
+                        <div class="text-xs font-mono font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">04:00 PM</div>
+                        <div>
+                          <div class="text-xs font-bold text-navy">Explore Gion District Walk</div>
+                          <p class="text-[10px] text-slate-400">Scenic walk with photography recommendations</p>
+                        </div>
+                      </div>
+                      <span class="text-[10px] text-amber-500 font-bold bg-amber-50 px-2 py-0.5 rounded uppercase">Photo Spot</span>
+                    </div>
+                  </div>
+
+                  <div class="pt-4 border-t border-slate-100 mt-6 flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Rearrange and manage slots inside dynamic plan edits</span>
+                    <button onclick="addMockItineraryItem()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-navy transition-colors cursor-pointer flex items-center gap-1">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span>Add Extra Slot</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Budget Ring Placeholder (Visual graphic) -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                  <span class="absolute top-4 right-4 text-[10px] bg-emerald-50 text-emerald-600 border border-emerald-200 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Budget Ring</span>
+                  
+                  <div class="flex items-center space-x-3 text-emerald-600 mb-6">
+                    <i data-lucide="pie-chart" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">Interactive Budget Ring</h3>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row items-center justify-around gap-6">
+                    <!-- SVG Ring graphic -->
+                    <div class="relative w-36 h-36 flex items-center justify-center">
+                      <svg class="w-full h-full transform -rotate-90">
+                        <!-- BG circle -->
+                        <circle cx="72" cy="72" r="58" stroke="#e2e8f0" stroke-width="12" fill="transparent" />
+                        <!-- Active level -->
+                        <circle cx="72" cy="72" r="58" stroke="#14B8A6" stroke-width="12" fill="transparent" stroke-dasharray="364.4" stroke-dashoffset="100" id="budget-ring-circle" class="transition-all duration-500" />
+                      </svg>
+                      <div class="absolute text-center">
+                        <div class="text-sm font-poppins font-black text-navy" id="ring-pct">72%</div>
+                        <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Leftover</div>
+                      </div>
+                    </div>
+
+                    <!-- Details checklist -->
+                    <div class="space-y-3 w-full max-w-xs">
+                      <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                          <span class="text-slate-600">🚈 Logistics</span>
+                          <span class="text-navy">$120</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                          <div class="bg-[#14B8A6] h-full" style="width: 25%"></div>
+                        </div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                          <span class="text-slate-600">🍝 Dining Vibe</span>
+                          <span class="text-navy">$240</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                          <div class="bg-coral h-full" style="width: 50%"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- TAB 4: AI CONCIERGE -->
+          <div id="tab-concierge" class="tab-content hidden space-y-8">
+            <div class="flex items-center space-x-3">
+              <div class="p-2 bg-gradient-to-br from-primary to-emerald-500 rounded-xl text-white shadow-lg">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h1 class="font-poppins font-extrabold text-2xl md:text-3xl text-navy">AI Concierge Globi</h1>
+                <p class="text-slate-500 text-sm mt-1">Live customized parsing assistance. Chat with your helpful avatar Globi.</p>
+              </div>
+            </div>
+
+            <!-- Globi chat coming soon container, interactive! -->
+            <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 md:p-8 hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between min-h-[500px]">
+              <span class="absolute top-4 right-4 text-[10px] bg-primary/10 text-primary border border-primary/20 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Future Slot — Globi Chat Coming Soon</span>
+              
+              <!-- Chat Logs (Simulated) -->
+              <div class="flex-1 space-y-6 overflow-y-auto max-h-[350px] mb-6 pr-4 custom-scrollbar" id="concierge-chat-logs">
+                <!-- Message 1 -->
+                <div class="flex items-start space-x-3">
+                  <div class="w-8 h-8 rounded-full bg-navy text-white text-xs font-bold font-poppins flex items-center justify-center shrink-0">
+                    GB
+                  </div>
+                  <div class="bg-slate-50 border border-slate-150 p-4 rounded-2xl max-w-xl text-xs sm:text-sm text-slate-705 leading-relaxed">
+                    <span class="block font-bold text-navy text-[10px] uppercase tracking-wider mb-1">Globi Assistant</span>
+                    Hello Adventurer! I am your AI travel companion, **Globi**. Check on your Kyoto weather logs, ask questions regarding local public transport routes, or plan your next custom meal setup. How can I guide you today?
+                  </div>
+                </div>
+
+                <!-- Message 2 -->
+                <div class="flex items-start space-x-3 justify-end">
+                  <div class="bg-primary/10 border border-primary/20 p-4 rounded-2xl max-w-xl text-xs sm:text-sm text-slate-705 leading-relaxed text-right">
+                    <span class="block font-bold text-primary text-[10px] uppercase tracking-wider mb-1">You</span>
+                    Is tip required at traditional dining options in Tokyo or Kyoto?
+                  </div>
+                  <div class="w-8 h-8 rounded-full bg-coral/20 text-coral text-xs font-bold font-poppins flex items-center justify-center shrink-0">
+                    ER
+                  </div>
+                </div>
+
+                <!-- Message 3 -->
+                <div class="flex items-start space-x-3">
+                  <div class="w-8 h-8 rounded-full bg-navy text-white text-xs font-bold font-poppins flex items-center justify-center shrink-0">
+                    GB
+                  </div>
+                  <div class="bg-slate-50 border border-slate-150 p-4 rounded-2xl max-w-xl text-xs sm:text-sm text-slate-705 leading-relaxed">
+                    <span class="block font-bold text-navy text-[10px] uppercase tracking-wider mb-1">Globi Assistant</span>
+                    No tipping is necessary! In Japan, offering tips is considered unnecessary and can sometimes cause confusion. Excellent service is integrated into the dining standard. Simply express your satisfaction saying **"Gochisousama deshita"** when departing!
+                  </div>
+                </div>
+              </div>
+
+              <!-- Chat Input Box (Fully actionable with mock reply generator!) -->
+              <div class="border-t border-slate-100 pt-6">
+                <form onsubmit="sendConciergeMsg(event)" class="flex gap-3">
+                  <input type="text" placeholder="Type a message to discuss coordinate suggestions or tips with Globi..." id="concierge-text-input" class="flex-1 bg-slate-50 border border-slate-200 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold focus:outline-none" required />
+                  <button type="submit" class="px-5 py-3 bg-gradient-to-r from-primary to-teal-500 hover:brightness-110 text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200 shadow-md shadow-primary/10 shrink-0">
+                    <span>Send Query</span>
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- TAB 5: PROFILE -->
+          <div id="tab-profile" class="tab-content hidden space-y-8">
+            <div>
+              <h1 class="font-poppins font-extrabold text-2xl md:text-3xl text-navy">Your Travel Account</h1>
+              <p class="text-slate-500 text-sm mt-1">Configure presets, travel persona badges, and customize logging data.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <!-- Left side: User profile Card -->
+              <div class="lg:col-span-1 space-y-6">
+                <!-- Profile user card with avatar, name, badge and logout -->
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden text-center flex flex-col justify-between min-h-[380px]">
+                  <span class="absolute top-4 right-4 text-[10px] bg-slate-50 text-slate-400 border border-slate-200 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full text-right">Account Widget</span>
+                  
+                  <div class="space-y-4 pt-4 flex flex-col items-center">
+                    <div id="profile-initials-badge" class="w-20 h-20 rounded-full bg-[#FF8E72]/10 text-coral font-poppins font-black text-2xl flex items-center justify-center border-2 border-coral/30 shadow-md">
+                      ER
+                    </div>
+                    <div>
+                      <h3 class="font-poppins font-extrabold text-lg text-navy" id="profile-user-name">Elena R.</h3>
+                      <div class="text-xs text-slate-400 font-semibold" id="profile-user-email">a64557747@gmail.com</div>
+                    </div>
+                    <div class="inline-flex items-center space-x-1.5 px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-[10px] font-bold text-primary uppercase tracking-wider" id="profile-persona-badge">
+                      🎒 Backpacker Status
+                    </div>
+                  </div>
+
+                  <div class="space-y-3 pt-6 border-t border-slate-100">
+                    <button onclick="handleLogout()" class="w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold text-xs rounded-xl shadow-md transition-all duration-200 cursor-pointer active:scale-95 flex items-center justify-center space-x-2">
+                      <i data-lucide="log-out" class="w-4 h-4"></i>
+                      <span>Log Out</span>
+                    </button>
+                    <span class="text-[10px] text-slate-400 block font-medium">Safe session. Clearing cookie parameters...</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right side: Persona Settings -->
+              <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-6 hover:shadow-md transition-shadow relative overflow-hidden">
+                  <span class="absolute top-4 right-4 text-[10px] bg-primary/15 text-primary border border-primary/20 font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">Interactive Customizer</span>
+                  
+                  <div class="flex items-center space-x-3 text-primary mb-6">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                    <h3 class="font-poppins font-bold text-lg text-navy">Edit Your Profile</h3>
+                  </div>
+
+                  <form onsubmit="updateProfileName(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                      <div>
+                        <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2">Display Name</label>
+                        <input type="text" value="Elena R." id="setting-name-input" class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl px-4 py-3 text-xs font-semibold focus:outline-none" required />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2">Email Address</label>
+                        <input type="email" value="a64557747@gmail.com" id="setting-email-input" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-xs font-semibold text-slate-500 focus:outline-none cursor-not-allowed" readonly />
+                      </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex justify-end">
+                      <button type="submit" class="px-5 py-3 bg-primary hover:bg-teal-600 text-white font-bold text-xs rounded-xl cursor-pointer shadow-md transition-all duration-200 active:scale-95">
+                        Save Account Changes
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+
+      <!-- Bottom Tab Bar (Mobile ONLY navigation bar) -->
+      <nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-navy text-slate-300 border-t border-slate-800 flex items-center justify-around z-40 px-2 select-none">
+        
+        <!-- Dashboard Button -->
+        <button onclick="switchTab('dashboard')" id="mobile-tab-dashboard" class="mobile-tab-btn flex flex-col items-center justify-center p-2 text-primary focus:outline-none">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span class="text-[10px] mt-0.5 font-medium">Dashboard</span>
+        </button>
+
+        <!-- Trips Button -->
+        <button onclick="switchTab('trips')" id="mobile-tab-trips" class="mobile-tab-btn flex flex-col items-center justify-center p-2 hover:text-white focus:outline-none">
+          <i data-lucide="map" class="w-5 h-5"></i>
+          <span class="text-[10px] mt-0.5 font-medium">Trips</span>
+        </button>
+
+        <!-- Explore Button -->
+        <button onclick="switchTab('explore')" id="mobile-tab-explore" class="mobile-tab-btn flex flex-col items-center justify-center p-2 hover:text-white focus:outline-none">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+          <span class="text-[10px] mt-0.5 font-medium">Explore</span>
+        </button>
+
+        <!-- AI Concierge Button -->
+        <button onclick="switchTab('concierge')" id="mobile-tab-concierge" class="mobile-tab-btn flex flex-col items-center justify-center p-2 hover:text-white focus:outline-none">
+          <i data-lucide="sparkles" class="w-5 h-5 text-coral"></i>
+          <span class="text-[10px] mt-0.5 font-medium">Concierge</span>
+        </button>
+
+        <!-- Profile Button -->
+        <button onclick="switchTab('profile')" id="mobile-tab-profile" class="mobile-tab-btn flex flex-col items-center justify-center p-2 hover:text-white focus:outline-none">
+          <i data-lucide="user-circle" class="w-5 h-5"></i>
+          <span class="text-[10px] mt-0.5 font-medium">Profile</span>
+        </button>
+
+      </nav>
+    </div>
+
+    <!-- Vanilla Javascript Logic -->
+    <script type="text/javascript">
+      // Global Dynamic State Models
+      let currentView = 'landing';
+      let currentTab = 'dashboard';
+      let currentVibe = 'Backpack';
+      let mappedSpend = 450;
+      let userName = 'Elena R.';
+
+      // Onboarding State values
+      let currentOnboardingStep = 1;
+      let onboardingData = {
+        fullName: '',
+        dob: '',
+        homeCity: '',
+        currency: 'INR',
+        travelStyle: 'Backpacker',
+        tripDuration: '2 weeks',
+        budgetTier: 'Mid-range',
+        accommodation: ['Hotel', 'Airbnb'],
+        companions: 'Solo',
+        foodPrefs: ['No Preference'],
+        interests: ['Beaches', 'Food'],
+        languages: ['English'],
+        mobility: 2
+      };
+
+      // Spend limits config by currency & budget tier
+      const currencySymbols = { INR: '₹', USD: '$', EUR: '€', GBP: '£' };
+      const spendingLimits = {
+        INR: { Budget: 1500, 'Mid-range': 5000, Luxury: 15000 },
+        USD: { Budget: 18, 'Mid-range': 60, Luxury: 180 },
+        EUR: { Budget: 16, 'Mid-range': 55, Luxury: 165 },
+        GBP: { Budget: 14, 'Mid-range': 48, Luxury: 143 }
+      };
+
+      // Mock DB for AI custom suggested trips based on current Vibe selected in Dashboard
+      const vibeTrips = {
+        Backpack: {
+          title: "Active AI Suggested Trip: Kyoto & Tokyo Backpack Vibe",
+          city: "Kyoto, Tokyo & Nara, Japan 🇯🇵",
+          days: "10 Days Plan",
+          desc: "Optimize absolute budget parameters! Enjoy traditional street fare at Nishiki Market, secure overnight hostels at high values, and check-in relative shrines using local rail routes.",
+          tags: ["🎒 Rails Pass", "🍜 Cheap Ramen Finder", "🚌 Bus Mapping", "⛩️ Temple Slots"]
+        },
+        Relax: {
+          title: "Active AI Suggested Trip: Peaceful Oasis Retreat",
+          city: "Arashiyama & Ubud Resorts 🌴",
+          days: "7 Days Plan",
+          desc: "Unwind. Treat yourself to warm therapeutic baths (Onsen), scenic forest commutes, private meditation gardens, and organic regional teas.",
+          tags: ["🧘 Daily Spa Slots", "🍃 Nature Walks", "🍵 Tea Ceremonies", "🚗 Private Chauffeur"]
+        },
+        Luxury: {
+          title: "Active AI Suggested Trip: Kyoto Michelin High Expedition",
+          city: "Kyoto Ryokan VIP Suites 🛎️",
+          days: "5 Days Plan",
+          desc: "Experience high-end Japan! Private geisha culinary experiences, historical gardens reserved exclusively for your travel, and boutique coordinates custom mapped.",
+          tags: ["🍽️ Michelin Starred dining", "🏯 Ancient Castle View", "💎 VIP Tour Slots", "🚅 Green Car Shinkansen"]
+        }
+      };
+
+      // Initial state sync on load
+      document.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+        setupMobileMenu();
+        initAppState();
+      });
+
+      // Quick Toast Implementation
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        
+        const toast = document.createElement('div');
+        toast.className = `flex items-center space-x-2.5 px-4 py-3.5 rounded-2xl shadow-xl border backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto max-w-sm `;
+        
+        if (type === 'success') {
+          toast.className += 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+        } else if (type === 'error') {
+          toast.className += 'bg-red-500/10 border-red-500/30 text-red-300';
+        } else {
+          toast.className += 'bg-slate-800/85 border-slate-700 text-slate-200';
+        }
+        
+        const iconName = type === 'success' ? 'check' : type === 'error' ? 'alert-triangle' : 'info';
+        toast.innerHTML = `
+          <i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i>
+          <span class="text-xs font-semibold leading-normal">${message}</span>
+        `;
+        
+        container.appendChild(toast);
+        lucide.createIcons();
+        
+        setTimeout(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        }, 10);
+        
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => {
+            toast.remove();
+          }, 300);
+        }, 3500);
+      }
+
+      // Initialize App States (Checks current session parameters)
+      function initAppState() {
+        const currentUserStr = localStorage.getItem('currentUser');
+        const userProfileStr = localStorage.getItem('userProfile');
+
+        if (currentUserStr) {
+          const u = JSON.parse(currentUserStr);
+          userName = u.name;
+          if (userProfileStr) {
+            // Profile exists, load app shell
+            syncUserProfileToAppShell(JSON.parse(userProfileStr));
+            switchView('app-shell');
+          } else {
+            // No profile yet, go to onboarding directly
+            switchView('onboarding');
+          }
+        } else {
+          // Reset default preview values in settings if no user
+          document.getElementById('setting-name-input').value = 'Elena R.';
+          document.getElementById('setting-email-input').value = 'a64557747@gmail.com';
+          // No profile in localStorage, show login screen by default
+          switchView('auth');
+        }
+      }
+
+      // Sync active user profile elements into application workspace
+      function syncUserProfileToAppShell(profile) {
+        if (!profile) return;
+        userName = profile.name;
+        
+        // Sync displays
+        document.getElementById('header-user-name').innerText = userName;
+        document.getElementById('profile-user-name').innerText = userName;
+        
+        const welcomeHeading = document.getElementById('welcome-header');
+        if (welcomeHeading) {
+          const firstName = userName.split(' ')[0];
+          welcomeHeading.innerText = `Welcome Back, ${firstName}!`;
+        }
+
+        // Initials badge
+        const initials = userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+        const initialsBadge = document.getElementById('profile-initials-badge');
+        if (initialsBadge) {
+          initialsBadge.innerText = initials;
+        }
+
+        // Email sync
+        const curUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        const profileEmail = document.getElementById('profile-user-email');
+        if (profileEmail) {
+          profileEmail.innerText = curUser.email || 'guest@wanderwise.ai';
+        }
+        
+        const emailInput = document.getElementById('setting-email-input');
+        if (emailInput) {
+          emailInput.value = curUser.email || 'guest@wanderwise.ai';
+        }
+        
+        const nameInput = document.getElementById('setting-name-input');
+        if (nameInput) {
+          nameInput.value = userName;
+        }
+
+        // Persona badges
+        const personaBadge = document.getElementById('profile-persona-badge');
+        if (personaBadge) {
+          let styleEmoji = '🧭';
+          if (profile.travelStyle === 'Relaxation') styleEmoji = '🌴';
+          else if (profile.travelStyle === 'Cultural') styleEmoji = '🗺️';
+          else if (profile.travelStyle === 'Foodie') styleEmoji = '🍜';
+          else if (profile.travelStyle === 'Backpacker') styleEmoji = '🎒';
+          else if (profile.travelStyle === 'Luxury') styleEmoji = '🛎️';
+          
+          personaBadge.innerHTML = `${styleEmoji} ${profile.travelPersona}`;
+        }
+
+        // Currency symbols & spending progress limits setup
+        const symbol = currencySymbols[profile.currency] || '$';
+        const limitAmt = spendingLimits[profile.currency] ? spendingLimits[profile.currency][profile.budgetTier] : 100;
+        
+        // Setup initial spend progress indicators based on actual limits
+        document.getElementById('spend-currency-symbol').innerText = symbol;
+        document.getElementById('spend-currency-limit-symbol').innerText = symbol;
+        document.getElementById('spend-limit').innerText = limitAmt.toLocaleString();
+        
+        // Check ratio
+        const pct = (mappedSpend / limitAmt) * 100;
+        document.getElementById('spend-bar').style.width = `${Math.min(100, pct)}%`;
+        updateExploreBudgetRing(pct);
+      }
+
+      // Simple View Switcher
+      function switchView(viewName) {
+        const landingDiv = document.getElementById('view-landing');
+        const appDiv = document.getElementById('view-app');
+        const authDiv = document.getElementById('view-auth');
+        const onboardingDiv = document.getElementById('view-onboarding');
+
+        // Hide all major containers
+        [landingDiv, appDiv, authDiv, onboardingDiv].forEach(div => {
+          if (div) div.classList.add('hidden');
+        });
+
+        // Show targets
+        if (viewName === 'app-shell') {
+          appDiv.classList.remove('hidden');
+          currentView = 'app-shell';
+          window.scrollTo(0, 0);
+          switchTab('dashboard');
+        } else if (viewName === 'landing') {
+          landingDiv.classList.remove('hidden');
+          currentView = 'landing';
+          window.scrollTo(0, 0);
+        } else if (viewName === 'auth') {
+          authDiv.classList.remove('hidden');
+          currentView = 'auth';
+          window.scrollTo(0, 0);
+        } else if (viewName === 'onboarding') {
+          onboardingDiv.classList.remove('hidden');
+          currentView = 'onboarding';
+          window.scrollTo(0, 0);
+          
+          // Pre-fill Step 1 Name with logged in user
+          const curUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+          if (curUser.name) {
+            document.getElementById('ob-fullName').value = curUser.name;
+          }
+          
+          currentOnboardingStep = 1;
+          renderOnboardingStep();
+        }
+      }
+
+      // Determines target view on Start / Get Started
+      function handleGetStarted() {
+        const currentUser = localStorage.getItem('currentUser');
+        const userProfile = localStorage.getItem('userProfile');
+
+        if (!currentUser) {
+          switchView('auth');
+        } else if (!userProfile) {
+          switchView('onboarding');
+        } else {
+          switchView('app-shell');
+        }
+      }
+
+      // Authentication tab switcher
+      function switchAuthTab(tab) {
+        const formSignin = document.getElementById('form-signin');
+        const formSignup = document.getElementById('form-signup');
+        const tabSignin = document.getElementById('tab-auth-signin');
+        const tabSignup = document.getElementById('tab-auth-signup');
+
+        if (tab === 'signin') {
+          formSignin.classList.remove('hidden');
+          formSignup.classList.add('hidden');
+          tabSignin.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 bg-primary text-white cursor-pointer";
+          tabSignup.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 text-slate-400 hover:text-white cursor-pointer";
+        } else {
+          formSignup.classList.remove('hidden');
+          formSignin.classList.add('hidden');
+          tabSignup.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 bg-primary text-white cursor-pointer";
+          tabSignin.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 text-slate-400 hover:text-white cursor-pointer";
+        }
+      }
+
+      // Submit Form: Sign In
+      function handleSignInSubmit(event) {
+        event.preventDefault();
+        const email = document.getElementById('signin-email').value.trim().toLowerCase();
+        const password = document.getElementById('signin-password').value;
+
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
+
+        if (user) {
+          localStorage.setItem('currentUser', JSON.stringify({ name: user.name, email: user.email }));
+          showToast(`Welcome back, ${user.name}!`, 'success');
+          
+          // Re-init variables
+          initAppState();
+          
+          // Check onboarding path
+          const userProfile = localStorage.getItem('userProfile');
+          if (!userProfile) {
+            setTimeout(() => switchView('onboarding'), 1000);
+          } else {
+            setTimeout(() => switchView('app-shell'), 1000);
+          }
+        } else {
+          showToast("Invalid email or password. Please try again.", "error");
+        }
+      }
+
+      // Submit Form: Sign Up
+      function handleSignUpSubmit(event) {
+        event.preventDefault();
+        const name = document.getElementById('signup-name').value.trim();
+        const email = document.getElementById('signup-email').value.trim().toLowerCase();
+        const password = document.getElementById('signup-password').value;
+        const confirm = document.getElementById('signup-confirm').value;
+
+        if (password !== confirm) {
+          showToast("Passwords do not match.", "error");
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        const exists = users.some(u => u.email.toLowerCase() === email);
+
+        if (exists) {
+          showToast("This email is already registered. Please Sign In.", "error");
+          return;
+        }
+
+        // Save
+        users.push({ name, email, password });
+        localStorage.setItem('users', JSON.stringify(users));
+        localStorage.setItem('currentUser', JSON.stringify({ name, email }));
+
+        showToast("Account created successfully!", "success");
+        initAppState();
+        setTimeout(() => switchView('onboarding'), 1000);
+      }
+
+      // Guest Traveller bypass
+      function handleContinueAsGuest() {
+        localStorage.setItem('currentUser', JSON.stringify({ name: 'Guest Traveller', email: 'guest@wanderwise.ai' }));
+        showToast("Logged in as Guest Traveller.", "success");
+        initAppState();
+        setTimeout(() => switchView('onboarding'), 600);
+      }
+
+      // Logout handler
+      function handleLogout() {
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('userProfile');
+        showToast("Successfully logged out.", "success");
+        initAppState();
+        switchView('landing');
+      }
+
+      // Select Onboarding Home City suggestion
+      function selectHomeCity(city) {
+        document.getElementById('ob-homeCity').value = city;
+        onboardingData.homeCity = city;
+        showToast(`Selected Home City: ${city}`, "info");
+      }
+
+      // Selecting currency toggle
+      function selectCurrency(curr) {
+        onboardingData.currency = curr;
+        ['INR', 'USD', 'EUR', 'GBP'].forEach(c => {
+          const btn = document.getElementById(`cur-${c}`);
+          if (btn) {
+            if (c === curr) {
+              btn.className = "py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 bg-white text-navy shadow-sm";
+            } else {
+              btn.className = "py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50";
+            }
+          }
+        });
+        updateBudgetTierHints();
+      }
+
+      // Spend limits hints dictionary
+      const budgetTierAmounts = {
+        INR: { Budget: '₹1,500', 'Mid-range': '₹5,050', Luxury: '₹15,000' },
+        USD: { Budget: '$18', 'Mid-range': '$60', Luxury: '$180' },
+        EUR: { Budget: '€16', 'Mid-range': '€55', Luxury: '€165' },
+        GBP: { Budget: '£14', 'Mid-range': '£48', Luxury: '£143' }
+      };
+
+      // Refresh Spend hints
+      function updateBudgetTierHints() {
+        const curr = onboardingData.currency;
+        const rates = budgetTierAmounts[curr];
+        const hBudget = document.getElementById('hint-Budget');
+        const hMid = document.getElementById('hint-Mid-range');
+        const hLux = document.getElementById('hint-Luxury');
+        if (hBudget) hBudget.innerText = `${rates.Budget}/day`;
+        if (hMid) hMid.innerText = `${rates.Mid-range}/day`;
+        if (hLux) hLux.innerText = `${rates.Luxury}/day`;
+      }
+
+      // Select style card
+      function selectTravelStyle(style) {
+        onboardingData.travelStyle = style;
+        const styles = ['Adventure', 'Relaxation', 'Cultural', 'Foodie', 'Backpacker', 'Luxury'];
+        styles.forEach(s => {
+          const card = document.getElementById(`style-${s}`);
+          if (card) {
+            if (s === style) {
+              card.className = "p-4 border-2 border-primary rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-primary/5 flex items-start space-x-3.5";
+            } else {
+              card.className = "p-4 border-2 border-slate-200/80 rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-white flex items-start space-x-3.5";
+            }
+          }
+        });
+      }
+
+      // Select stay durations
+      function selectDuration(dur) {
+        onboardingData.tripDuration = dur;
+        const mapping = {
+          'Weekend': 'dur-Weekend',
+          '1 week': 'dur-1-week',
+          '2 weeks': 'dur-2-weeks',
+          '1 month+': 'dur-1-month'
+        };
+        Object.keys(mapping).forEach(k => {
+          const btn = document.getElementById(mapping[k]);
+          if (btn) {
+            if (k === dur) {
+              btn.className = "py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 bg-white text-navy shadow-sm";
+            } else {
+              btn.className = "py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50";
+            }
+          }
+        });
+      }
+
+      // Select Budget Tier
+      function selectBudgetTier(tier) {
+        onboardingData.budgetTier = tier;
+        ['Budget', 'Mid-range', 'Luxury'].forEach(t => {
+          const card = document.getElementById(`bud-${t}`);
+          if (card) {
+            if (t === tier) {
+              card.className = "p-4 border-2 border-primary rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-primary/5 text-center";
+            } else {
+              card.className = "p-4 border-2 border-slate-200/80 rounded-2xl cursor-pointer hover:border-primary/50 transition-all duration-250 bg-white text-center";
+            }
+          }
+        });
+      }
+
+      // Select travel companion
+      function selectCompanion(comp) {
+        onboardingData.companions = comp;
+        ['Solo', 'Couple', 'Family', 'Friends'].forEach(c => {
+          const btn = document.getElementById(`comp-${c}`);
+          if (btn) {
+            if (c === comp) {
+              btn.className = "py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 bg-white text-navy shadow-sm";
+            } else {
+              btn.className = "py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer transition-all duration-200 text-slate-500 hover:bg-white/50";
+            }
+          }
+        });
+      }
+
+      // Toggle preference chip parameters
+      function toggleChip(field, val) {
+        const arr = onboardingData[field];
+        const index = arr.indexOf(val);
+        
+        if (field === 'foodPrefs') {
+          if (val === 'No Preference') {
+            onboardingData.foodPrefs = ['No Preference'];
+          } else {
+            const noPrefIdx = arr.indexOf('No Preference');
+            if (noPrefIdx > -1) {
+              arr.splice(noPrefIdx, 1);
+            }
+            if (index > -1) {
+              arr.splice(index, 1);
+            } else {
+              arr.push(val);
+            }
+            if (onboardingData.foodPrefs.length === 0) {
+              onboardingData.foodPrefs = ['No Preference'];
+            }
+          }
+        } else {
+          if (index > -1) {
+            arr.splice(index, 1);
+          } else {
+            arr.push(val);
+          }
+        }
+        renderChipsUI(field);
+      }
+
+      // Interactive Chips Renderer
+      function renderChipsUI(field) {
+        const selected = onboardingData[field];
+        let pfx = '';
+        let list = [];
+        
+        if (field === 'accommodation') {
+          pfx = 'accom';
+          list = ['Hostel', 'Hotel', 'Airbnb', 'Resort', 'Homestay'];
+        } else if (field === 'foodPrefs') {
+          pfx = 'diet';
+          list = ['No Preference', 'Vegetarian', 'Vegan', 'Halal', 'Kosher', 'Gluten-Free'];
+        } else if (field === 'interests') {
+          pfx = 'int';
+          list = ['Beaches', 'Mountains', 'History', 'Nightlife', 'Food', 'Shopping', 'Wildlife', 'Adventure Sports'];
+        } else if (field === 'languages') {
+          pfx = 'lang';
+          list = ['English', 'Hindi', 'Spanish', 'French', 'Japanese', 'Mandarin', 'German', 'Italian'];
+        }
+        
+        list.forEach(val => {
+          const btn = document.getElementById(`${pfx}-${val}`);
+          if (btn) {
+            const isActive = selected.includes(val);
+            if (isActive) {
+              btn.className = "px-4 py-2.5 bg-primary text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200";
+              if (field === 'languages') {
+                btn.className = "px-3 py-1.5 bg-primary text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200";
+              } else if (field === 'foodPrefs' || field === 'interests') {
+                btn.className = "px-3.5 py-2 bg-primary text-white font-bold text-xs rounded-xl cursor-pointer transition-all duration-200";
+              }
+            } else {
+              btn.className = "px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200";
+              if (field === 'languages') {
+                btn.className = "px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-650 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200";
+              } else if (field === 'foodPrefs') {
+                btn.className = "px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200";
+              } else if (field === 'interests') {
+                btn.className = "px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-655 font-bold text-xs rounded-xl cursor-pointer transition-all duration-200";
+              }
+            }
+          }
+        });
+      }
+
+      // Sync slider state labels
+      function updateMobilityLabel(val) {
+        onboardingData.mobility = parseInt(val);
+        const l1 = document.getElementById('mob-lbl-1');
+        const l2 = document.getElementById('mob-lbl-2');
+        const l3 = document.getElementById('mob-lbl-3');
+        
+        l1.className = "text-slate-400";
+        l2.className = "text-slate-400";
+        l3.className = "text-slate-400";
+        
+        if (val === '1') {
+          l1.className = "text-primary font-black scale-105 transition-all";
+        } else if (val === '2') {
+          l2.className = "text-primary font-black scale-105 transition-all";
+        } else if (val === '3') {
+          l3.className = "text-primary font-black scale-105 transition-all";
+        }
+      }
+
+      // Step Back Navigation
+      function handleOnboardingBack() {
+        if (currentOnboardingStep > 1) {
+          currentOnboardingStep--;
+          renderOnboardingStep();
+        }
+      }
+
+      // Step Next Navigation
+      function handleOnboardingNext() {
+        if (currentOnboardingStep === 1) {
+          const name = document.getElementById('ob-fullName').value.trim();
+          const dob = document.getElementById('ob-dob').value;
+          const homeCityInput = document.getElementById('ob-homeCity').value.trim();
+          
+          if (!name || !dob) {
+            showToast("Please enter your name and date of birth to proceed.", "error");
+            return;
+          }
+          
+          onboardingData.fullName = name;
+          onboardingData.dob = dob;
+          onboardingData.homeCity = homeCityInput || 'Mumbai';
+        }
+
+        if (currentOnboardingStep < 5) {
+          currentOnboardingStep++;
+          renderOnboardingStep();
+        }
+      }
+
+      // Render Onboarding Views
+      function renderOnboardingStep() {
+        // Hide all steps
+        for (let i = 1; i <= 5; i++) {
+          const stepDiv = document.getElementById(`onboarding-step-${i}`);
+          if (stepDiv) stepDiv.classList.add('hidden');
+        }
+
+        // Show active step
+        const activeStep = document.getElementById(`onboarding-step-${currentOnboardingStep}`);
+        if (activeStep) activeStep.classList.remove('hidden');
+
+        // Update indicators
+        const percent = currentOnboardingStep === 5 ? 100 : currentOnboardingStep * 20;
+        document.getElementById('onboarding-step-indicator').innerText = currentOnboardingStep === 5 ? 'Summary' : `Step ${currentOnboardingStep} of 4`;
+        document.getElementById('onboarding-step-percent').innerText = `${percent}% Complete`;
+        document.getElementById('onboarding-progress-bar').style.width = `${percent}%`;
+
+        // Footer buttons state
+        const footerBtns = document.getElementById('onboarding-footer-btns');
+        const btnBack = document.getElementById('ob-btn-back');
+        const btnNext = document.getElementById('ob-btn-next');
+
+        if (currentOnboardingStep === 5) {
+          footerBtns.classList.add('hidden');
+          calculateAndRenderSummary();
+        } else {
+          footerBtns.classList.remove('hidden');
+          btnBack.style.visibility = currentOnboardingStep === 1 ? 'hidden' : 'visible';
+          btnNext.innerText = currentOnboardingStep === 4 ? 'Review Summary' : 'Next Step';
+        }
+
+        // Title and description updates
+        const titles = {
+          1: "Tell us about yourself",
+          2: "Select your travel style",
+          3: "Select your budget tier & stay limits",
+          4: "Preferences & Dietary restrictions"
+        };
+        const descs = {
+          1: "Provide basic parameters to tailor your account setup.",
+          2: "How do you enjoy exploring? Pick the best match for your vibe.",
+          3: "Set your per-day priorities and preferred travel companions.",
+          4: "Almost ready! Let us understand your languages and dietary needs."
+        };
+
+        if (currentOnboardingStep < 5) {
+          document.getElementById('onboarding-step-title').innerText = titles[currentOnboardingStep];
+          document.getElementById('onboarding-step-desc').innerText = descs[currentOnboardingStep];
+        } else {
+          document.getElementById('onboarding-step-title').innerText = "Account Setup Complete!";
+          document.getElementById('onboarding-step-desc').innerText = "Explore your tailored recommendations curated specifically for you.";
+        }
+      }
+
+      // Calculations and summary render
+      function calculateAndRenderSummary() {
+        // Persona calculation
+        const persona = `${onboardingData.travelStyle} ${onboardingData.budgetTier} Explorer`;
+        const currencyKey = onboardingData.currency;
+        const limitsObj = spendingLimits[currencyKey];
+        const dailyLimit = limitsObj ? limitsObj[onboardingData.budgetTier] : 100;
+        const symbol = currencySymbols[currencyKey];
+
+        // Split calculations
+        const splits = { stay: 40, food: 25, transport: 15, activities: 15, shopping: 5 };
+
+        // Save into local reference
+        onboardingData.travelPersona = persona;
+        onboardingData.dailyBudget = dailyLimit;
+        onboardingData.budgetSplit = splits;
+
+        // Render targets
+        document.getElementById('sum-persona').innerText = persona;
+        document.getElementById('sum-dailyBudget').innerText = `${symbol}${dailyLimit.toLocaleString()} / day`;
+        
+        // Split values render
+        document.getElementById('split-stay').innerText = `${splits.stay}%`;
+        document.getElementById('split-food').innerText = `${splits.food}%`;
+        document.getElementById('split-transport').innerText = `${splits.transport}%`;
+        document.getElementById('split-activities').innerText = `${splits.activities}%`;
+        document.getElementById('split-shopping').innerText = `${splits.shopping}%`;
+
+        // Extra metadata
+        document.getElementById('sum-homeBase').innerText = onboardingData.homeCity;
+        document.getElementById('sum-accom').innerText = onboardingData.accommodation.join(', ');
+        document.getElementById('sum-companions').innerText = `${onboardingData.companions} Companion`;
+        
+        const dietJoined = onboardingData.foodPrefs.join(', ');
+        const interestStr = onboardingData.interests.slice(0, 2).join(', ');
+        document.getElementById('sum-dietInterests').innerText = `${dietJoined} | ${interestStr}...`;
+      }
+
+      // Save onboarding wizard completion parameters
+      function handleFinishOnboarding() {
+        const profile = {
+          name: onboardingData.fullName,
+          dob: onboardingData.dob,
+          homeCity: onboardingData.homeCity,
+          currency: onboardingData.currency,
+          travelStyle: onboardingData.travelStyle,
+          tripDuration: onboardingData.tripDuration,
+          budgetTier: onboardingData.budgetTier,
+          accommodation: onboardingData.accommodation,
+          companions: onboardingData.companions,
+          foodPrefs: onboardingData.foodPrefs,
+          interests: onboardingData.interests,
+          languages: onboardingData.languages,
+          mobility: onboardingData.mobility,
+          travelPersona: onboardingData.travelPersona,
+          dailyBudget: onboardingData.dailyBudget,
+          budgetSplit: onboardingData.budgetSplit
+        };
+
+        // Persist
+        localStorage.setItem('userProfile', JSON.stringify(profile));
+        
+        // Sync display elements inside app shell
+        syncUserProfileToAppShell(profile);
+
+        // Toast success
+        showToast("Profile configured successfully!", "success");
+
+        // Redirect
+        setTimeout(() => {
+          switchView('app-shell');
+        }, 500);
+      }
+
+      // Sidebar & Bottom Tab Selector Logic (Vanilla JavaScript)
+      function switchTab(tabID) {
+        currentTab = tabID;
+        
+        // Hide all templates
+        const contents = document.querySelectorAll('.tab-content');
+        contents.forEach(content => content.classList.add('hidden'));
+
+        // Show active template
+        const activeContent = document.getElementById(`tab-${tabID}`);
+        if (activeContent) {
+          activeContent.classList.remove('hidden');
+        }
+
+        // Update Desktop Sidebar UI Styles
+        const sidebarBtns = document.querySelectorAll('.sidebar-tab-btn');
+        sidebarBtns.forEach(btn => {
+          btn.className = 'sidebar-tab-btn w-full items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer flex hover:bg-white/5 hover:text-white';
+        });
+
+        const activeSidebarBtn = document.getElementById(`sidebar-tab-${tabID}`);
+        if (activeSidebarBtn) {
+          activeSidebarBtn.className = 'sidebar-tab-btn w-full items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer flex text-white bg-primary/10 border-l-[3px] border-primary';
+        }
+
+        // Update Mobile Bottom Nav UI Styles
+        const mobileBtns = document.querySelectorAll('.mobile-tab-btn');
+        mobileBtns.forEach(btn => {
+          btn.className = 'mobile-tab-btn flex flex-col items-center justify-center p-2 hover:text-white focus:outline-none';
+        });
+
+        const activeMobileBtn = document.getElementById(`mobile-tab-${tabID}`);
+        if (activeMobileBtn) {
+          activeMobileBtn.className = 'mobile-tab-btn flex flex-col items-center justify-center p-2 text-primary focus:outline-none';
+        }
+      }
+
+      // Vibe Selector Actions
+      function changeVibe(vibeType) {
+        currentVibe = vibeType;
+
+        // Reset all buttons
+        const vibeBtns = document.querySelectorAll('.vibe-btn');
+        vibeBtns.forEach(btn => {
+          btn.className = 'vibe-btn text-xs font-bold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-all duration-200 cursor-pointer';
+        });
+
+        // Set active button style
+        const activeBtn = document.getElementById(`vibe-${vibeType.toLowerCase()}`);
+        if (activeBtn) {
+          activeBtn.className = 'vibe-btn text-xs font-bold px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer bg-primary text-white';
+        }
+
+        // Update labels across components dynamically
+        const tripVibeTag = document.getElementById('trip-vibe-tag');
+        const vibeBudgetCalc = document.getElementById('vibe-budget-calc');
+        const personaBadgeVisual = document.getElementById('persona-badge-visual');
+        const personaName = document.getElementById('persona-name');
+        const profilePersonaBadge = document.getElementById('profile-persona-badge');
+
+        if (vibeType === 'Backpack') {
+          tripVibeTag.innerText = 'Backpacking';
+          vibeBudgetCalc.innerText = 'Saver Mode';
+          personaBadgeVisual.innerText = '🎒 BACKPACK';
+          personaName.innerText = 'Adventurous Backpacker';
+          profilePersonaBadge.innerHTML = '🎒 Backpacker Status';
+        } else if (vibeType === 'Relax') {
+          tripVibeTag.innerText = 'Relaxing';
+          vibeBudgetCalc.innerText = 'Balanced Mode';
+          personaBadgeVisual.innerText = '🌴 RELAXED';
+          personaName.innerText = 'Chilled Explorer';
+          profilePersonaBadge.innerHTML = '🌴 Chilled Status';
+        } else if (vibeType === 'Luxury') {
+          tripVibeTag.innerText = 'Luxury Exp';
+          vibeBudgetCalc.innerText = 'Elite Mode';
+          personaBadgeVisual.innerText = '🛎️ LUXURY';
+          personaName.innerText = 'Lavish Vagabond';
+          profilePersonaBadge.innerHTML = '🛎️ Premium Status';
+        }
+
+        // Auto update AI recommendations instantly
+        updateAIRecs();
+      }
+
+      // Synchronize suggested trips with Vibe Selection models
+      function updateAIRecs() {
+        const model = vibeTrips[currentVibe];
+        document.getElementById('ai-rec-title').innerText = model.title;
+        document.getElementById('ai-rec-city').innerText = model.city;
+        document.getElementById('ai-rec-days').innerText = model.days;
+        document.getElementById('ai-rec-desc').innerText = model.desc;
+
+        // Custom tags render
+        const tagContainer = document.getElementById('ai-rec-tags');
+        tagContainer.innerHTML = '';
+        model.tags.forEach(tag => {
+          tagContainer.innerHTML += `<span class="text-[10px] px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 font-bold">${tag}</span>`;
+        });
+      }
+
+      // Quick simulations: Budget logs & interactive rings
+      function logQuickExpense() {
+        const limitAmt = spendingLimits[onboardingData.currency] ? spendingLimits[onboardingData.currency][onboardingData.budgetTier] : 1200;
+        
+        // Increment global mappedSpend
+        mappedSpend += 50;
+        if (mappedSpend > limitAmt) {
+          mappedSpend = 50; // loop around gracefully
+        }
+
+        // Update Text
+        document.getElementById('spend-amount').innerText = mappedSpend;
+        
+        // Update bar percentage
+        let percentage = (mappedSpend / limitAmt) * 100;
+        document.getElementById('spend-bar').style.width = `${Math.min(100, percentage)}%`;
+
+        // Update interactive Explore Budget ring
+        updateExploreBudgetRing(percentage);
+      }
+
+      function updateExploreBudgetRing(spendPercentage) {
+        // Leftover calculation
+        const leftPct = Math.max(0, Math.floor(100 - spendPercentage));
+        const ringPct = document.getElementById('ring-pct');
+        if (ringPct) {
+          ringPct.innerText = `${leftPct}%`;
+        }
+
+        // stroke-dashoffset calculation
+        const progressOffset = ((100 - leftPct) / 100) * 364.4;
+        const circleSVG = document.getElementById('budget-ring-circle');
+        if (circleSVG) {
+          circleSVG.setAttribute('stroke-dashoffset', progressOffset);
+        }
+      }
+
+      // Simulated Map Checkbox counters logic
+      function toggleMapCheck() {
+        const countries = document.querySelectorAll('input[type="checkbox"]');
+        let count = 0;
+        let logsNames = [];
+
+        countries.forEach(chk => {
+          if (chk.checked) {
+            count++;
+            logsNames.push(chk.parentElement.innerText.trim());
+          }
+        });
+
+        document.getElementById('badge-count').innerText = `${count} / 4 Badges`;
+        document.getElementById('map-logs-text').innerText = logsNames.join(', ') || 'No locations logged';
+      }
+
+      // Add Mock Itinerary slot
+      function addMockItineraryItem() {
+        const list = document.getElementById('timeline-slots-container');
+        const slotsCount = list.children.length;
+
+        // Create elegant container
+        const item = document.createElement('div');
+        item.className = 'bg-slate-50 p-4 rounded-xl border border-slate-150 flex items-center justify-between hover:border-primary transition-colors group select-none animate-[float_0.5s_ease-out]';
+        item.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <div class="text-xs font-mono font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">07:00 PM</div>
+            <div>
+              <div class="text-xs font-bold text-navy">Night Market Tasting Slot #${slotsCount + 1}</div>
+              <p class="text-[10px] text-slate-400">Custom added local schedule checks</p>
+            </div>
+          </div>
+          <span class="text-[10px] text-primary font-bold bg-primary/10 px-2 py-0.5 rounded uppercase font-bold">New Entry</span>
+        `;
+
+        list.appendChild(item);
+      }
+
+      // Interactive custom AI Trip Planner loading spin simulation
+      function simulateAITripGenerate() {
+        const overlay = document.getElementById('ai-generation-overlay');
+        overlay.classList.remove('hidden');
+
+        // Hide inside 3.5 seconds
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          // Update details with a surprise Kyoto template
+          document.getElementById('ai-rec-title').innerText = "AI Generated: Bamboo Pathways Suite";
+          document.getElementById('ai-rec-city').innerText = "Kyoto & Arashiyama, Japan 🇯🇵";
+          document.getElementById('ai-rec-days').innerText = "4 Days optimized";
+          document.getElementById('ai-rec-desc').innerText = "Custom parsed for your preferences! Features early morning guides to Arashiyama bamboo path, local food stews, and quiet night walk templates across local rivers.";
+          
+          const tags = document.getElementById('ai-rec-tags');
+          tags.innerHTML = `
+            <span class="text-[10px] px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 font-bold">🎋 Bamboo groves</span>
+            <span class="text-[10px] px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 font-bold">🍜 Local food stews</span>
+            <span class="text-[10px] px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 font-bold">🚶 Easy walk slots</span>
+          `;
+        }, 3200);
+      }
+
+      // Interactive responsive mobile slider hamburger toggler
+      function setupMobileMenu() {
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+
+        if (btn && menu) {
+          btn.addEventListener('click', () => {
+            if (menu.classList.contains('hidden')) {
+              menu.classList.remove('hidden');
+              icon.setAttribute('data-lucide', 'x');
+              lucide.createIcons();
+            } else {
+              menu.classList.add('hidden');
+              icon.setAttribute('data-lucide', 'menu');
+              lucide.createIcons();
+            }
+          });
+        }
+
+        // Close mobile bar on navigation link click
+        const links = menu.querySelectorAll('a');
+        links.forEach(l => {
+          l.addEventListener('click', () => {
+            menu.classList.add('hidden');
+            icon.setAttribute('data-lucide', 'menu');
+            lucide.createIcons();
+          });
+        });
+      }
+
+      // Concierge Chat simulated response AI model builder
+      function sendConciergeMsg(event) {
+        event.preventDefault();
+        const input = document.getElementById('concierge-text-input');
+        const chatLogs = document.getElementById('concierge-chat-logs');
+        const userText = input.value.trim();
+
+        if (!userText) return;
+
+        // Render User message
+        const userMsg = document.createElement('div');
+        userMsg.className = 'flex items-start space-x-3 justify-end';
+        userMsg.innerHTML = `
+          <div class="bg-primary/10 border border-primary/20 p-4 rounded-2xl max-w-xl text-xs sm:text-sm text-slate-705 leading-relaxed text-right">
+            <span class="block font-bold text-primary text-[10px] uppercase tracking-wider mb-1">You</span>
+            ${userText}
+          </div>
+          <div class="w-8 h-8 rounded-full bg-coral/20 text-coral text-xs font-bold font-poppins flex items-center justify-center shrink-0">
+            ${userName.split(' ').map(n=>n[0]).join('')}
+          </div>
+        `;
+        chatLogs.appendChild(userMsg);
+        input.value = '';
+
+        chatLogs.scrollTop = chatLogs.scrollHeight;
+
+        // Generate response typing bubble
+        const replyTyping = document.createElement('div');
+        replyTyping.className = 'flex items-start space-x-3 typing-bubble-indicator';
+        replyTyping.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-navy text-white text-xs font-bold font-poppins flex items-center justify-center shrink-0">
+            GB
+          </div>
+          <div class="bg-slate-50 border border-slate-150 p-4 rounded-2xl max-w-xs text-xs font-semibold text-slate-400">
+            Globi is typing...
+          </div>
+        `;
+        chatLogs.appendChild(replyTyping);
+        chatLogs.scrollTop = chatLogs.scrollHeight;
+
+        // Generate customized responses after some wait
+        setTimeout(() => {
+          const bubbles = document.querySelectorAll('.typing-bubble-indicator');
+          bubbles.forEach(b => b.remove());
+
+          // Select dynamic response list
+          const lowerText = userText.toLowerCase();
+          let responseText = "That's an interesting question about coordinates or regional features! I'm currently fully processing custom local database logs for Tokyo, Kyoto and Rome. Switch your **travel vibe badge** to backpack or luxury to allow me to automatically tailor advice!";
+
+          if (lowerText.includes('weather') || lowerText.includes('climate')) {
+            responseText = "Kyoto coordinates projection for October suggests warm afternoon slots (21°C) stepping down into cool dry sunset times (12°C). I highly advise stacking light layered cardigans and checking shelter maps pre-commute.";
+          } else if (lowerText.includes('train') || lowerText.includes('transport') || lowerText.includes('rail')) {
+            responseText = "Kyoto public transportation routes are very straightforward. Utilizing the primary standard IC card (Suica or Pasmo is fully compatible) makes local buses and subways seamless. Let me compile a quick transit map schedule slot!";
+          } else if (lowerText.includes('food') || lowerText.includes('ramen' || lowerText.includes('restaurant'))) {
+            responseText = "Excellent! For traditional Ramen around Kyoto Central, consult Gyoza spots in Nishiki Markets or small alleyway bars in Gion. Remember that reserving traditional Dining hubs sometimes requires prior calls, which I can queue!";
+          }
+
+          const modelReply = document.createElement('div');
+          modelReply.className = 'flex items-start space-x-3';
+          modelReply.innerHTML = `
+            <div class="w-8 h-8 rounded-full bg-navy text-white text-xs font-bold font-poppins flex items-center justify-center shrink-0">
+               GB
+            </div>
+            <div class="bg-slate-50 border border-slate-150 p-4 rounded-2xl max-w-xl text-xs sm:text-sm text-slate-750 leading-relaxed">
+              <span class="block font-bold text-navy text-[10px] uppercase tracking-wider mb-1">Globi Assistant</span>
+              ${responseText}
+            </div>
+          `;
+          chatLogs.appendChild(modelReply);
+          chatLogs.scrollTop = chatLogs.scrollHeight;
+        }, 1500);
+      }
+
+      // Profiles update display logic
+      function updateProfileName(event) {
+        event.preventDefault();
+        const inputName = document.getElementById('setting-name-input').value.trim();
+
+        if (inputName) {
+          userName = inputName;
+          
+          // Re-update headers, profile components, chat avatar initials
+          document.getElementById('header-user-name').innerText = userName;
+          document.getElementById('profile-user-name').innerText = userName;
+
+          const welcomeHeading = document.getElementById('welcome-header');
+          if (welcomeHeading) {
+            const firstName = userName.split(' ')[0];
+            welcomeHeading.innerText = `Welcome Back, ${firstName}!`;
+          }
+
+          // Generate initials
+          const initials = userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+          const initialsBadge = document.getElementById('profile-initials-badge');
+          if (initialsBadge) {
+            initialsBadge.innerText = initials;
+          }
+
+          // Trigger local update of profile structures
+          const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+          if (profile.name) {
+            profile.name = userName;
+            localStorage.setItem('userProfile', JSON.stringify(profile));
+          }
+
+          // Trigger local update of currentUser structures
+          const userStr = localStorage.getItem('currentUser');
+          if (userStr) {
+            const curUser = JSON.parse(userStr);
+            curUser.name = userName;
+            localStorage.setItem('currentUser', JSON.stringify(curUser));
+          }
+
+          showToast(`Account display name updated successfully to: ${userName}`, "success");
+        }
+      }
+    </script>
+  </body>
+</html>
